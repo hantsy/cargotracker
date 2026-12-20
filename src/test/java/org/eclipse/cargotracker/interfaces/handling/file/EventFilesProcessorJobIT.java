@@ -95,7 +95,7 @@ public class EventFilesProcessorJobIT {
 
     private void cleanDirectory(Path path) throws IOException {
         try (var stream = Files.list(path)) {
-            stream.forEach(p -> {
+            stream.filter(Files::isRegularFile).forEach(p -> {
                 try {
                     Files.delete(p);
                 } catch (IOException e) {
