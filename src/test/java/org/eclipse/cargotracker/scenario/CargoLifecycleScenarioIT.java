@@ -17,7 +17,6 @@ import org.eclipse.cargotracker.domain.model.cargo.*;
 import org.eclipse.cargotracker.domain.model.handling.CannotCreateHandlingEventException;
 import org.eclipse.cargotracker.domain.model.handling.HandlingEvent;
 import org.eclipse.cargotracker.domain.model.handling.HandlingEventFactory;
-import org.eclipse.cargotracker.domain.model.handling.HandlingEventRepository;
 import org.eclipse.cargotracker.domain.model.location.Location;
 import org.eclipse.cargotracker.domain.model.location.LocationRepository;
 import org.eclipse.cargotracker.domain.model.location.SampleLocations;
@@ -63,52 +62,16 @@ public class CargoLifecycleScenarioIT {
     @Inject
     UserTransaction utx;
 
-    /**
-     * Repository implementations are part of the infrastructure layer, which in this test is
-     * stubbed out by in-memory replacements.
-     */
-    HandlingEventRepository handlingEventRepository;
-
     @Inject
     CargoRepository cargoRepository;
     @Inject
     LocationRepository locationRepository;
-    VoyageRepository voyageRepository;
 
-    /**
-     * This interface is part of the application layer, and defines a number of events that occur
-     * during aplication execution. It is used for message-driving and is implemented using JMS.
-     *
-     * <p>In this test it is stubbed with synchronous calls.
-     */
-    ApplicationEvents applicationEvents;
-
-    /**
-     * These three components all belong to the application layer, and map against use cases of the
-     * application. The "real" implementations are used in this lifecycle test, but wired with
-     * stubbed infrastructure.
-     */
     @Inject
     BookingService bookingService;
 
     @Inject
     HandlingEventService handlingEventService;
-    CargoInspectionService cargoInspectionService;
-
-    /**
-     * This factory is part of the handling aggregate and belongs to the domain layer. Similar to
-     * the application layer components, the "real" implementation is used here too, wired with
-     * stubbed infrastructure.
-     */
-    HandlingEventFactory handlingEventFactory;
-
-    /**
-     * This is a domain service interface, whose implementation is part of the infrastructure layer
-     * (remote call to external system).
-     *
-     * <p>It is stubbed in this test.
-     */
-    RoutingService routingService;
 
     @PersistenceContext
     private EntityManager entityManager;
@@ -130,9 +93,6 @@ public class CargoLifecycleScenarioIT {
         addDomainService(war);
         // add fake routing service to isolate the external APIs.
         war.addClass(RoutingServiceStub.class);
-
-        // add JMS package
-        // addInfraMessaging(war);
 
         // Now pickup application service to setup in test.
         war.addClass(ApplicationEvents.class)
