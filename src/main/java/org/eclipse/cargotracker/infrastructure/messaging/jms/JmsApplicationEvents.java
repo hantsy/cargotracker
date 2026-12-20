@@ -5,6 +5,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.jms.Destination;
 import jakarta.jms.JMSContext;
+import jakarta.jms.JMSProducer;
 import org.eclipse.cargotracker.application.ApplicationEvents;
 import org.eclipse.cargotracker.domain.model.cargo.Cargo;
 import org.eclipse.cargotracker.domain.model.handling.HandlingEvent;
@@ -36,49 +37,36 @@ public class JmsApplicationEvents implements ApplicationEvents, Serializable {
     @Resource(lookup = "java:app/jms/HandlingEventRegistrationAttemptQueue")
     private Destination handlingEventQueue;
 
+    private JMSProducer producer() {
+        // Keep the JMS default of no expiration, including for accepted registrations.
+        return jmsContext.createProducer()
+                .setPriority(LOW_PRIORITY)
+                .setDisableMessageID(true)
+                .setDisableMessageTimestamp(true);
+    }
+
     @Override
     public void cargoWasHandled(HandlingEvent event) {
         Cargo cargo = event.getCargo();
         LOGGER.log(Level.INFO, "Cargo was handled {0}", cargo);
-        jmsContext
-                .createProducer()
-                .setPriority(LOW_PRIORITY)
-                .setDisableMessageID(true)
-                .setDisableMessageTimestamp(true)
-                .send(cargoHandledQueue, cargo.getTrackingId().id());
+        producer().send(cargoHandledQueue, cargo.getTrackingId().id());
     }
 
     @Override
     public void cargoWasMisdirected(Cargo cargo) {
         LOGGER.log(Level.INFO, "Cargo was misdirected {0}", cargo);
-        jmsContext
-                .createProducer()
-                .setPriority(LOW_PRIORITY)
-                .setDisableMessageID(true)
-                .setDisableMessageTimestamp(true)
-                .send(misdirectedCargoQueue, cargo.getTrackingId().id());
+        producer().send(misdirectedCargoQueue, cargo.getTrackingId().id());
     }
 
     @Override
     public void cargoHasArrived(Cargo cargo) {
         LOGGER.log(Level.INFO, "Cargo has arrived {0}", cargo);
-        jmsContext
-                .createProducer()
-                .setPriority(LOW_PRIORITY)
-                .setDisableMessageID(true)
-                .setDisableMessageTimestamp(true)
-                .send(deliveredCargoQueue, cargo.getTrackingId().id());
+        producer().send(deliveredCargoQueue, cargo.getTrackingId().id());
     }
 
     @Override
     public void receivedHandlingEventRegistrationAttempt(HandlingEventRegistrationAttempt attempt) {
         LOGGER.log(Level.INFO, "Received handling event registration attempt {0}", attempt);
-        jmsContext
-                .createProducer()
-                .setPriority(LOW_PRIORITY)
-                .setDisableMessageID(true)
-                .setDisableMessageTimestamp(true)
-                .setTimeToLive(1000)
-                .send(handlingEventQueue, attempt);
+        producer().send(handlingEventQueue, attempt);
     }
 }
