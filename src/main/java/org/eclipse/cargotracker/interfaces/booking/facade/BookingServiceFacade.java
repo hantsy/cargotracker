@@ -20,7 +20,7 @@ public interface BookingServiceFacade {
 
     CargoStatusDto loadCargoForTracking(String trackingId);
 
-    void assignCargoToRoute(String trackingId, RouteCandidateDto route);
+    boolean assignCargoToRoute(String trackingId, RouteCandidateDto route);
 
     void changeDestination(String trackingId, String destinationUnLocode);
 

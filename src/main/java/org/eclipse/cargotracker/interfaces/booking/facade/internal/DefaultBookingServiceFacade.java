@@ -74,12 +74,12 @@ public class DefaultBookingServiceFacade implements BookingServiceFacade, Serial
     }
 
     @Override
-    public void assignCargoToRoute(String trackingIdStr, RouteCandidateDto routeCandidateDTO) {
+    public boolean assignCargoToRoute(String trackingIdStr, RouteCandidateDto routeCandidateDTO) {
         Itinerary itinerary = new ItineraryCandidateDtoAssembler()
                 .fromDto(routeCandidateDTO, voyageRepository, locationRepository);
         TrackingId trackingId = new TrackingId(trackingIdStr);
 
-        bookingService.assignCargoToRoute(itinerary, trackingId);
+        return bookingService.assignCargoToRoute(itinerary, trackingId);
     }
 
     @Override

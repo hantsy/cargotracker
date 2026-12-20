@@ -5,6 +5,7 @@ import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import org.eclipse.cargotracker.interfaces.booking.facade.BookingServiceFacade;
 import org.eclipse.cargotracker.interfaces.booking.facade.dto.RouteCandidateDto;
+import org.omnifaces.util.Messages;
 
 import java.io.Serializable;
 import java.util.List;
@@ -47,7 +48,11 @@ public class ItinerarySelection implements Serializable {
 
     public String assignItinerary(int routeIndex) {
         RouteCandidateDto route = routeCandidates.get(routeIndex);
-        bookingServiceFacade.assignCargoToRoute(trackingId, route);
+        if (!bookingServiceFacade.assignCargoToRoute(trackingId, route)) {
+            Messages.addGlobalWarn("This route is no longer valid. Review the updated options.");
+            load();
+            return null;
+        }
 
         return "show.xhtml?faces-redirect=true&trackingId=" + trackingId;
     }

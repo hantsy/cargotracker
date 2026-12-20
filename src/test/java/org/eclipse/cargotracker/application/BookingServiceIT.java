@@ -194,7 +194,7 @@ public class BookingServiceIT {
         assigned = candidates.get(new Random().nextInt(candidates.size()));
 
         txUtil.runInTx(() -> {
-            bookingService.assignCargoToRoute(assigned, trackingId);
+            assertThat(bookingService.assignCargoToRoute(assigned, trackingId)).isTrue();
         });
 
         txUtil.runInTx(() -> {
@@ -225,6 +225,8 @@ public class BookingServiceIT {
         });
 
         txUtil.runInTx(() -> {
+            // A route still displayed in another tab must not be accepted after this change.
+            assertThat(bookingService.assignCargoToRoute(candidates.getFirst(), trackingId)).isFalse();
             Cargo cargo = entityManager
                     .createNamedQuery("Cargo.findByTrackingId", Cargo.class)
                     .setParameter("trackingId", trackingId)

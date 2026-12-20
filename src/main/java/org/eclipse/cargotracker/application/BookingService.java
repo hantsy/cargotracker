@@ -44,7 +44,8 @@ public interface BookingService {
             TrackingId trackingId
     );
 
-    void assignCargoToRoute(
+    /** Returns false without saving if the cargo is missing or the route no longer satisfies its specification. */
+    boolean assignCargoToRoute(
             @NotNull(message = "Itinerary is required")
             @Valid
             Itinerary itinerary,

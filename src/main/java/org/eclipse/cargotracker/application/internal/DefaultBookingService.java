@@ -75,13 +75,17 @@ public class DefaultBookingService implements BookingService {
     }
 
     @Override
-    public void assignCargoToRoute(Itinerary itinerary, TrackingId trackingId) {
+    public boolean assignCargoToRoute(Itinerary itinerary, TrackingId trackingId) {
         Cargo cargo = cargoRepository.find(trackingId);
+        if (cargo == null || !cargo.getRouteSpecification().isSatisfiedBy(itinerary)) {
+            return false;
+        }
 
         cargo.assignToRoute(itinerary);
         cargoRepository.store(cargo);
 
         LOGGER.log(Level.INFO, "Assigned cargo {0} to new route", trackingId);
+        return true;
     }
 
     @Override
