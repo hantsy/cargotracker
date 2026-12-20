@@ -18,10 +18,21 @@ schema migrations. Verify that a booking survives a restart and a separate integ
 ## 2. Make event processing safe to retry
 
 [`EventItemReader`](../src/main/java/org/eclipse/cargotracker/interfaces/handling/file/EventItemReader.java)
-deletes each input at end of file, potentially before the last chunk commits. A failed send can leave
-no file to replay. A slower job can also overlap the next scan. Claim files atomically, retain them
-until the job succeeds, and use a stable source event ID to deduplicate retries in the database.
-Test by failing the final chunk and restarting the job, then checking for missing or duplicate events.
+claims inputs by atomic rename into the job's archive directory. To recover after failure, restart
+the failed execution with Jakarta Batch rather than uploading the file again. Keep the batch
+repository and original files together until recovery is complete. The per-chunk output CSV and
+failure log are not transactional and can contain repeated entries after a rollback.
+
+Checkpoint recovery does not deduplicate independent requests. Define a stable source report ID
+with the companion clients, carry it through JMS and enforce uniqueness in the same transaction
+that stores the handling event. Don't infer identity from the payload: two real events can share
+the same minute. Test retrying a POST after a lost response and redelivering a JMS message.
+
+Accepted registrations have no application-level expiry. Before exposing the endpoint outside
+the demo, authenticate callers, apply per-client rate limits and configure broker storage quotas
+and backpressure for the registration queue. Monitor queue depth, oldest message age and disk use.
+Test a consumer outage at the quota: new submissions must not receive a success response if the
+broker refuses them. Set a retention policy for successfully processed file archives as well.
 
 [`DefaultCargoInspectionService`](../src/main/java/org/eclipse/cargotracker/application/internal/DefaultCargoInspectionService.java)
 publishes notifications based on the current state, even when that state hasn't changed. Send arrival
@@ -46,8 +57,9 @@ assert the expected Tokyo load after reassignment and again after reprocessing t
 The [pathfinder](../src/main/java/org/eclipse/pathfinder/api/GraphTraversalService.java) generates
 random candidates. Keep it as a demo implementation. For real routing, use timetable-backed candidates,
 set connect/read timeouts on the [HTTP client](../src/main/java/org/eclipse/cargotracker/infrastructure/routing/client/GraphTraversalResourceClient.java),
-and distinguish an unavailable service from a valid empty result. Recheck the selected route against
-the current specification when assigning it, in case the destination or deadline changed.
+and distinguish an unavailable service from a valid empty result. The booking service rechecks
+the selected route against the current specification, but another transaction can still commit
+a conflicting change between that check and the write.
 
 [`JpaCargoRepository.store`](../src/main/java/org/eclipse/cargotracker/infrastructure/persistence/jpa/JpaCargoRepository.java)
 deletes all unowned legs on every save as a provider workaround. Test concurrent route replacements

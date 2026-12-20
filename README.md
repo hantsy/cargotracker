@@ -111,7 +111,12 @@ For `RECEIVE`, `CUSTOMS` and `CLAIM`, omit `voyageNumber` in JSON or leave the t
 
 Malformed reports return HTTP 400 or are skipped and recorded in the batch failure directory.
 HTTP 202 means queued for processing, not that the cargo, location and voyage were found.
-The demo schedules upload scans every two minutes.
+The demo schedules upload scans every two minutes and skips a scan if a previous job is running.
+Publish complete files into `/tmp/uploads` by rename. The job atomically moves them into
+`/tmp/archive/inputs-<instance>-<timestamp>` before reading, so the upload and archive directories
+must be on the same filesystem. Restart a failed batch execution to resume from its checkpoint;
+do not re-upload the file. Original inputs are retained; purge completed archives according to
+your retention policy.
 
 ## Testing
 
