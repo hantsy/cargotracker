@@ -5,11 +5,6 @@ import jakarta.batch.runtime.context.JobContext;
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
-import org.eclipse.cargotracker.application.util.DateUtil;
-import org.eclipse.cargotracker.domain.model.cargo.TrackingId;
-import org.eclipse.cargotracker.domain.model.handling.HandlingEvent;
-import org.eclipse.cargotracker.domain.model.location.UnLocode;
-import org.eclipse.cargotracker.domain.model.voyage.VoyageNumber;
 import org.eclipse.cargotracker.interfaces.handling.HandlingEventRegistrationAttempt;
 
 import java.io.BufferedReader;
@@ -17,12 +12,10 @@ import java.io.Serializable;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.time.LocalDateTime;
 import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 @Dependent
@@ -108,65 +101,18 @@ public class EventItemReader extends AbstractItemReader {
         }
     }
 
-    private Object parseLine(String line) throws EventLineParseException {
-        String[] result = line.split(",");
+    static HandlingEventRegistrationAttempt parseLine(String line) {
+        String[] result = line.split(",", -1);
 
         if (result.length != 5) {
             throw new EventLineParseException("Wrong number of data elements", line);
         }
 
-        LocalDateTime completionTime = null;
-
         try {
-            completionTime = DateUtil.toDateTime(result[0]);
-        } catch (DateTimeParseException e) {
-            throw new EventLineParseException("Cannot parse completion time", e, line);
+            return HandlingEventRegistrationAttempt.parse(result[0], result[1], result[2], result[3], result[4]);
+        } catch (IllegalArgumentException | DateTimeParseException e) {
+            throw new EventLineParseException("Invalid handling event: " + e.getMessage(), e, line);
         }
-
-        TrackingId trackingId = null;
-
-        try {
-            trackingId = new TrackingId(result[1]);
-        } catch (NullPointerException e) {
-            throw new EventLineParseException("Cannot parse tracking ID", e, line);
-        }
-
-        VoyageNumber voyageNumber = null;
-
-        try {
-            if (!result[2].isEmpty()) {
-                voyageNumber = new VoyageNumber(result[2]);
-            }
-        } catch (NullPointerException e) {
-            throw new EventLineParseException("Cannot parse voyage number", e, line);
-        }
-
-        UnLocode unLocode = null;
-
-        try {
-            unLocode = new UnLocode(result[3]);
-        } catch (IllegalArgumentException | NullPointerException e) {
-            throw new EventLineParseException("Cannot parse UN location code", e, line);
-        }
-
-        HandlingEvent.Type eventType = null;
-
-        try {
-            eventType = HandlingEvent.Type.valueOf(result[4]);
-        } catch (IllegalArgumentException | NullPointerException e) {
-            throw new EventLineParseException("Cannot parse event type", e, line);
-        }
-
-        HandlingEventRegistrationAttempt attempt =
-                new HandlingEventRegistrationAttempt(
-                        LocalDateTime.now(),
-                        completionTime,
-                        trackingId,
-                        voyageNumber,
-                        eventType,
-                        unLocode);
-
-        return attempt;
     }
 
     @Override

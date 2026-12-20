@@ -5,7 +5,6 @@ import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import org.eclipse.cargotracker.application.ApplicationEvents;
-import org.eclipse.cargotracker.application.util.DateUtil;
 import org.eclipse.cargotracker.domain.model.cargo.Cargo;
 import org.eclipse.cargotracker.domain.model.cargo.CargoRepository;
 import org.eclipse.cargotracker.domain.model.cargo.TrackingId;
@@ -105,14 +104,6 @@ public class EventLogger implements Serializable {
         this.completionTime = completionTime;
     }
 
-    public String getCompletionTimeValue() {
-        return DateUtil.toString(completionTime);
-    }
-
-    public String getCompletionTimePattern() {
-        return DateUtil.DATE_TIME_FORMAT;
-    }
-
     public void init() {
         List<Cargo> cargos = cargoRepository.findAll();
 
@@ -148,39 +139,20 @@ public class EventLogger implements Serializable {
         }
     }
 
-    private boolean validate(final String step) {
-        if ("voyageTab".equals(step)
-                && ("LOAD".equals(eventType) || "UNLOAD".equals(eventType))
-                && voyageNumber == null) {
-            Messages.addGlobalError(
-                    "When a cargo is LOADed or UNLOADed a Voyage should be selected, please fix errors to continue.");
-            return false;
-        }
-
-        return true;
-    }
-
     public void submit() {
-        VoyageNumber voyage;
-
-        TrackingId trackingId = new TrackingId(this.trackingId);
-        UnLocode location = new UnLocode(this.location);
         HandlingEvent.Type type = HandlingEvent.Type.valueOf(eventType);
-
-        // Only Load & Unload could have a Voyage set
-        if ("LOAD".equals(eventType) || "UNLOAD".equals(eventType)) {
-            voyage = new VoyageNumber(voyageNumber);
-        } else {
-            voyage = null;
+        if (type.requiresVoyage() && (voyageNumber == null || voyageNumber.isBlank())) {
+            Messages.addGlobalError("Select a voyage for LOAD and UNLOAD events.");
+            return;
         }
 
         HandlingEventRegistrationAttempt attempt = new HandlingEventRegistrationAttempt(
                 LocalDateTime.now(),
                 completionTime,
-                trackingId,
-                voyage,
+                new TrackingId(trackingId),
+                type.requiresVoyage() ? new VoyageNumber(voyageNumber) : null,
                 type,
-                location
+                new UnLocode(location)
         );
 
         applicationEvents.receivedHandlingEventRegistrationAttempt(attempt);

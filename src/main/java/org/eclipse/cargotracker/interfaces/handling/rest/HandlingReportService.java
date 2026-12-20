@@ -11,17 +11,10 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.Response.Status;
 import org.eclipse.cargotracker.application.ApplicationEvents;
-import org.eclipse.cargotracker.application.util.DateUtil;
-import org.eclipse.cargotracker.domain.model.cargo.TrackingId;
-import org.eclipse.cargotracker.domain.model.handling.HandlingEvent;
-import org.eclipse.cargotracker.domain.model.location.UnLocode;
-import org.eclipse.cargotracker.domain.model.voyage.VoyageNumber;
 import org.eclipse.cargotracker.interfaces.handling.HandlingEventRegistrationAttempt;
 
-import java.time.LocalDateTime;
-import java.util.Collections;
-import java.util.logging.Level;
-import java.util.logging.Logger;
+import java.time.format.DateTimeParseException;
+import java.util.Map;
 
 import static jakarta.ws.rs.core.Response.accepted;
 import static jakarta.ws.rs.core.Response.status;
@@ -34,8 +27,6 @@ import static jakarta.ws.rs.core.Response.status;
 @RequestScoped
 @Path("handling")
 public class HandlingReportService {
-    private static final Logger LOGGER = Logger.getLogger(HandlingReportService.class.getName());
-
     private ApplicationEvents applicationEvents;
 
     // No-arg constructor required by CDI
@@ -51,35 +42,19 @@ public class HandlingReportService {
     @Path("reports")
     @Consumes(MediaType.APPLICATION_JSON)
     public Response submitReport(@NotNull @Valid HandlingReport handlingReport) {
-        LocalDateTime completionTime = DateUtil.toDateTime(handlingReport.completionTime());
-        VoyageNumber voyageNumber = null;
-
-        if (handlingReport.voyageNumber() != null) {
-            voyageNumber = new VoyageNumber(handlingReport.voyageNumber());
-        }
-
-        HandlingEvent.Type type = HandlingEvent.Type.valueOf(handlingReport.eventType());
-        UnLocode unLocode = new UnLocode(handlingReport.unLocode());
-
-        TrackingId trackingId = new TrackingId(handlingReport.trackingId());
-
-        HandlingEventRegistrationAttempt attempt =
-                new HandlingEventRegistrationAttempt(
-                        LocalDateTime.now(),
-                        completionTime,
-                        trackingId,
-                        voyageNumber,
-                        type,
-                        unLocode);
-
+        HandlingEventRegistrationAttempt attempt;
         try {
-            applicationEvents.receivedHandlingEventRegistrationAttempt(attempt);
-            return accepted().build();
-        } catch (Exception e) {
-            LOGGER.log(Level.WARNING, "Handling event registration failed: {0}", e.getMessage());
+            attempt = HandlingEventRegistrationAttempt.parse(
+                    handlingReport.completionTime(), handlingReport.trackingId(),
+                    handlingReport.voyageNumber(), handlingReport.unLocode(), handlingReport.eventType());
+        } catch (IllegalArgumentException | DateTimeParseException e) {
             return status(Status.BAD_REQUEST)
-                    .entity(Collections.singletonMap("error", e.getMessage()))
+                    .type(MediaType.APPLICATION_JSON_TYPE)
+                    .entity(Map.of("error", "Invalid completion time, tracking ID, location, event type or voyage."))
                     .build();
         }
+
+        applicationEvents.receivedHandlingEventRegistrationAttempt(attempt);
+        return accepted().build();
     }
 }

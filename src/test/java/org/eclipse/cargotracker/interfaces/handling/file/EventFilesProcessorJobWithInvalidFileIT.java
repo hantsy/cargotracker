@@ -111,16 +111,19 @@ public class EventFilesProcessorJobWithInvalidFileIT {
         String completionTime = DateUtil.toString(LocalDateTime.now());
         List<String> lines = List.of(
                 completionTime + ",A001,V001,CNSHA,LOAD",
-                "invalid,data,line",
-                completionTime + ",A003,V003,SESTO,RECEIVE"
+                completionTime + ",A002,V002,SESTO,RECEIVE",
+                completionTime + ",A003,,SESTO,RECEIVE"
         );
         Files.write(uploadDir.resolve("invalid_events.csv"), lines, CREATE, WRITE, APPEND);
 
-        // The job should fail on the second line, and generate the failed file to record which line.
-        await().atMost(60, TimeUnit.SECONDS)
-                .untilAsserted(() ->
-                        assertThat(Files.list(failedDir)).hasSize(1)
-                );
+        // RECEIVE cannot have a voyage. Record the rejected line and continue.
+        await().atMost(60, TimeUnit.SECONDS).untilAsserted(() -> {
+            try (var files = Files.list(failedDir)) {
+                var rejected = files.toList();
+                assertThat(rejected).hasSize(1);
+                assertThat(Files.readAllLines(rejected.getFirst())).containsExactly(lines.get(1));
+            }
+        });
 
         // The second line is invalid, it will be skipped.
         await().atMost(60, TimeUnit.SECONDS)
@@ -131,7 +134,6 @@ public class EventFilesProcessorJobWithInvalidFileIT {
         assertThat(attempt.trackingId()).isEqualTo(new TrackingId("A001"));
         assertThat(attempt.type()).isEqualTo(HandlingEvent.Type.LOAD);
 
-        // Additional assertions can be added here depending on how the batch job reports failures.
-        // For example, checking logs or a specific failure record if implemented.
+        assertThat(applicationEventsStub.getAttempts().getLast().trackingId()).isEqualTo(new TrackingId("A003"));
     }
 }

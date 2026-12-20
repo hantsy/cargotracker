@@ -70,7 +70,7 @@
                     </div>
 
                     <div class="col-12 col-md-6">
-                        <label for="voyage" class="form-label">Voyage <span class="text-muted fw-normal">(optional)</span></label>
+                        <label for="voyage" class="form-label">Voyage <span class="text-muted fw-normal">(required for LOAD and UNLOAD)</span></label>
                         <h:selectOneMenu id="voyage"
                                          styleClass="form-select #{not empty facesContext.getMessageList('eventLoggerForm:voyage')?'is-invalid':''}"
                                          value="#{eventLogger.voyageNumber}"
@@ -88,6 +88,8 @@
                         <label for="completionDate" class="form-label">Completion Date</label>
                         <input type="datetime-local"
                                faces:id="completionDate"
+                               faces:required="true"
+                               faces:requiredMessage="Completion date is required"
                                class="form-control #{not empty facesContext.getMessageList('eventLoggerForm:completionDate')?'is-invalid':''}"
                                faces:value="#{eventLogger.completionTime}">
                             <f:convertDateTime type="localDateTime" pattern="yyyy-MM-dd'T'HH:mm"/>
