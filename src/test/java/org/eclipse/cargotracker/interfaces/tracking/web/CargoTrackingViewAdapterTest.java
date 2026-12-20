@@ -1,18 +1,20 @@
 package org.eclipse.cargotracker.interfaces.tracking.web;
 
 import org.eclipse.cargotracker.domain.model.cargo.Cargo;
+import org.eclipse.cargotracker.domain.model.cargo.Itinerary;
+import org.eclipse.cargotracker.domain.model.cargo.Leg;
 import org.eclipse.cargotracker.domain.model.cargo.RouteSpecification;
 import org.eclipse.cargotracker.domain.model.cargo.TrackingId;
 import org.eclipse.cargotracker.domain.model.handling.HandlingEvent;
 import org.eclipse.cargotracker.domain.model.handling.HandlingHistory;
 import org.eclipse.cargotracker.domain.model.location.SampleLocations;
 import org.eclipse.cargotracker.domain.model.voyage.SampleVoyages;
+import org.eclipse.cargotracker.interfaces.booking.facade.internal.assembler.CargoStatusDtoAssembler;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -63,28 +65,36 @@ public class CargoTrackingViewAdapterTest {
         assertThat(adapter.getDestinationName()).isEqualTo("Helsinki");
         assertThat(adapter.getStatusText()).isEqualTo("In port Helsinki");
 
-        Iterator<CargoTrackingViewAdapter.HandlingEventViewAdapter> it =
-                adapter.getEvents().iterator();
+        assertThat(adapter.getEvents()).allMatch(CargoTrackingViewAdapter.HandlingEventViewAdapter::isExpected)
+                .extracting(CargoTrackingViewAdapter.HandlingEventViewAdapter::getDescription)
+                .containsExactly("Received in Hangzhou", "Loaded onto voyage CM001 in Hangzhou",
+                        "Unloaded off voyage CM001 in Helsinki");
+    }
 
-        CargoTrackingViewAdapter.HandlingEventViewAdapter event = it.next();
-        // assertThat(event.getType()).isEqualTo("RECEIVE");
-        // assertThat(event.getLocation()).isEqualTo("Hangzhou");
-        // assertThat(event.getTime()).isEqualTo("1970-01-01 01:00");
-        // assertThat(event.getVoyageNumber()).isEqualTo("");
-        assertThat(event.isExpected()).isTrue();
+    @Test
+    void bothViewsShowActivitiesWithAndWithoutAVoyage() {
+        var start = LocalDateTime.of(2026, 1, 1, 10, 0);
+        var origin = SampleLocations.STOCKHOLM;
+        var destination = SampleLocations.HAMBURG;
+        var voyage = SampleVoyages.CM001;
+        var cargo = new Cargo(new TrackingId("XYZ"),
+                RouteSpecification.of(origin, destination, start.toLocalDate().plusDays(2)));
+        cargo.assignToRoute(Itinerary.of(List.of(new Leg(voyage, origin, destination, start, start.plusDays(1)))));
+        var events = new ArrayList<HandlingEvent>();
+        assertNextActivity(cargo, events, "receive cargo in Stockholm");
 
-        event = it.next();
-        // assertThat(event.getType()).isEqualTo("LOAD");
-        // assertThat(event.getLocation()).isEqualTo("Hangzhou");
-        // assertThat(event.getTime()).isEqualTo("1970-01-01 01:00");
-        // assertThat(event.getVoyageNumber()).isEqualTo("CM001");
-        assertThat(event.isExpected()).isTrue();
+        events.add(new HandlingEvent(cargo, start, start, HandlingEvent.Type.RECEIVE, origin));
+        assertNextActivity(cargo, events, "load cargo onto voyage CM001 in Stockholm");
+        events.add(new HandlingEvent(cargo, start.plusHours(1), start.plusHours(1), HandlingEvent.Type.LOAD, origin, voyage));
+        assertNextActivity(cargo, events, "unload cargo off of CM001 in Hamburg");
+        events.add(new HandlingEvent(cargo, start.plusDays(1), start.plusDays(1), HandlingEvent.Type.UNLOAD, destination, voyage));
+        assertNextActivity(cargo, events, "claim cargo in Hamburg");
+    }
 
-        event = it.next();
-        // assertThat(event.getType()).isEqualTo("UNLOAD");
-        // assertThat(event.getLocation()).isEqualTo("Helsinki");
-        // assertThat(event.getTime()).isEqualTo("1970-01-01 01:00");
-        // assertThat(event.getVoyageNumber()).isEqualTo("CM001");
-        assertThat(event.isExpected()).isTrue();
+    private void assertNextActivity(Cargo cargo, List<HandlingEvent> events, String action) {
+        cargo.deriveDeliveryProgress(new HandlingHistory(events));
+        var expected = "Next expected activity is to " + action;
+        assertThat(new CargoTrackingViewAdapter(cargo, events).getNextExpectedActivity()).isEqualTo(expected);
+        assertThat(new CargoStatusDtoAssembler().toDto(cargo, events).nextExpectedActivity()).isEqualTo(expected);
     }
 }
