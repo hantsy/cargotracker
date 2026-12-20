@@ -19,8 +19,7 @@ This fork adds a number of practical improvements while keeping the original dom
 
 ### What’s different in this fork
 
-* **Consistent PostgreSQL environment** – Docker configuration lets you run the database identically in development and
-  production.
+* **Consistent PostgreSQL environment** – Docker Compose provides the database for local demos and integration tests.
 * **WildFly support** – in addition to GlassFish the app can now start on WildFly via the official Maven plugin.
 * **More flexible testing** – fine‑grained Maven profiles based on
   the [Jakarta EE 10 template project](https://github.com/hantsy/jakartaee10-starter-boilerplate) make it easy to switch
@@ -68,15 +67,20 @@ ported that sample to the Jakarta EE ecosystem using the following stacks:
 
 ### Starting the database
 
-A `docker-compose.yaml` file sits at the project root. To launch PostgreSQL:
+> [!WARNING]
+> Use a disposable database. On every application startup `SampleDataGenerator` deletes existing cargo,
+> handling events, legs, voyages, carrier movements and locations before seeding the demo.
+> Integration tests can also drop and recreate the schema. See [reliability recommendations](docs/robustness.md).
+
+A `docker-compose.yml` file sits at the project root. To launch PostgreSQL:
 
 ```bash
 cd /path/to/cargotracker
 docker compose up postgres
 ```
 
-You only need this step once per terminal session; the tests and the running application both rely on the same
-container.
+The default configuration targets the same database for the application and integration tests.
+Do not run the two against it at the same time.
 
 ### Running the application
 
@@ -94,10 +98,31 @@ mvn clean wildfly:run -Pwildfly
 
 Once deployment finishes, open your browser at <http://localhost:8080/cargo-tracker>.
 
+### Handling reports
+
+`POST /rest/handling/reports` (relative to the application root) and the CSV importer use the same
+completion time format, for example `2/22/2021 2:00 PM`. Supply a voyage for `LOAD` and `UNLOAD` only.
+For `RECEIVE`, `CUSTOMS` and `CLAIM`, omit `voyageNumber` in JSON or leave the third CSV field empty:
+
+```csv
+2/22/2021 1:00 PM,ABC123,,USNYC,RECEIVE
+2/22/2021 2:00 PM,ABC123,0200T,USNYC,LOAD
+```
+
+Malformed reports return HTTP 400 or are skipped and recorded in the batch failure directory.
+HTTP 202 means queued for processing, not that the cargo, location and voyage were found.
+The demo schedules upload scans every two minutes.
+
 ## Testing
 
 Tests are written with [JUnit](https://junit.org) and executed by [Arquillian](http://arquillian.org/). Multiple Maven
 profiles allow you to choose the target container.
+
+The default Maven build skips tests. To run the unit suite without Docker or an application server:
+
+```bash
+./mvnw clean test -Punit-test
+```
 
 > [!Note]
 > Make sure the PostgreSQL container is running before launching any integration tests (see “Starting the database”
