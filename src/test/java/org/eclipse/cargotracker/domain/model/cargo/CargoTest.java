@@ -4,6 +4,7 @@ import org.eclipse.cargotracker.domain.model.handling.HandlingEvent;
 import org.eclipse.cargotracker.domain.model.handling.HandlingHistory;
 import org.eclipse.cargotracker.domain.model.location.Location;
 import org.eclipse.cargotracker.domain.model.location.SampleLocations;
+import org.eclipse.cargotracker.domain.model.voyage.SampleVoyages;
 import org.eclipse.cargotracker.domain.model.voyage.Voyage;
 import org.eclipse.cargotracker.domain.model.voyage.VoyageNumber;
 import org.junit.jupiter.api.Test;
@@ -12,7 +13,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collection;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -419,199 +419,48 @@ public class CargoTest {
     }
 
     @Test
-    public void testIsMisdirected() throws Exception {
-        // A cargo with no itinerary is not misdirected
-        Cargo cargo = new Cargo(
-                new TrackingId("TRKID"),
-                RouteSpecification.of(
-                        SampleLocations.SHANGHAI,
-                        SampleLocations.GOTHENBURG,
-                        LocalDate.now()
-                )
-        );
+    public void followsExpectedHandlingInCompletionOrder() {
+        Cargo cargo = setUpCargoWithItinerary(SampleLocations.SHANGHAI, SampleLocations.ROTTERDAM, SampleLocations.GOTHENBURG);
+        var start = LocalDateTime.of(2026, 1, 1, 10, 0);
+        var registered = start.plusDays(1);
+        var journey = List.of(
+                new HandlingEvent(cargo, start, registered, HandlingEvent.Type.RECEIVE, SampleLocations.SHANGHAI),
+                new HandlingEvent(cargo, start.plusHours(1), registered, HandlingEvent.Type.LOAD, SampleLocations.SHANGHAI, voyage),
+                new HandlingEvent(cargo, start.plusHours(2), registered, HandlingEvent.Type.UNLOAD, SampleLocations.ROTTERDAM, voyage),
+                new HandlingEvent(cargo, start.plusHours(3), registered, HandlingEvent.Type.LOAD, SampleLocations.ROTTERDAM, voyage),
+                new HandlingEvent(cargo, start.plusHours(4), registered, HandlingEvent.Type.UNLOAD, SampleLocations.GOTHENBURG, voyage),
+                new HandlingEvent(cargo, start.plusHours(5), registered, HandlingEvent.Type.CUSTOMS, SampleLocations.GOTHENBURG),
+                new HandlingEvent(cargo, start.plusHours(6), registered, HandlingEvent.Type.CLAIM, SampleLocations.GOTHENBURG));
+
         assertThat(cargo.getDelivery().misdirected()).isFalse();
+        for (HandlingEvent event : journey) {
+            events.add(event);
+            cargo.deriveDeliveryProgress(new HandlingHistory(events));
+            assertThat(cargo.getDelivery().lastEvent()).isEqualTo(event);
+            assertThat(cargo.getDelivery().misdirected()).isFalse();
+        }
+    }
 
-        cargo = setUpCargoWithItinerary(
-                SampleLocations.SHANGHAI,
-                SampleLocations.ROTTERDAM,
-                SampleLocations.GOTHENBURG
-        );
+    @Test
+    public void detectsUnexpectedHandlingIndependently() {
+        Cargo cargo = setUpCargoWithItinerary(SampleLocations.SHANGHAI, SampleLocations.ROTTERDAM, SampleLocations.GOTHENBURG);
+        var now = LocalDateTime.now();
+        var unexpected = List.of(
+                new HandlingEvent(cargo, now, now, HandlingEvent.Type.RECEIVE, SampleLocations.HANGZOU),
+                new HandlingEvent(cargo, now, now, HandlingEvent.Type.LOAD, SampleLocations.ROTTERDAM, SampleVoyages.CM001),
+                new HandlingEvent(cargo, now, now, HandlingEvent.Type.CLAIM, SampleLocations.ROTTERDAM));
 
-        // A cargo with no handling events is not misdirected
-        assertThat(cargo.getDelivery().misdirected()).isFalse();
-
-        Collection<HandlingEvent> handlingEvents = new ArrayList<>();
-
-        // Happy path
-        handlingEvents.add(
-                new HandlingEvent(
-                        cargo,
-                        LocalDateTime.now().minusDays(10),
-                        LocalDateTime.now().minusDays(20),
-                        HandlingEvent.Type.RECEIVE,
-                        SampleLocations.SHANGHAI));
-        handlingEvents.add(
-                new HandlingEvent(
-                        cargo,
-                        LocalDateTime.now().minusDays(30),
-                        LocalDateTime.now().minusDays(40),
-                        HandlingEvent.Type.LOAD,
-                        SampleLocations.SHANGHAI,
-                        voyage));
-        handlingEvents.add(
-                new HandlingEvent(
-                        cargo,
-                        LocalDateTime.now().minusDays(50),
-                        LocalDateTime.now().minusDays(60),
-                        HandlingEvent.Type.UNLOAD,
-                        SampleLocations.ROTTERDAM,
-                        voyage));
-        handlingEvents.add(
-                new HandlingEvent(
-                        cargo,
-                        LocalDateTime.now().minusDays(70),
-                        LocalDateTime.now().minusDays(80),
-                        HandlingEvent.Type.LOAD,
-                        SampleLocations.ROTTERDAM,
-                        voyage));
-        handlingEvents.add(
-                new HandlingEvent(
-                        cargo,
-                        LocalDateTime.now().minusDays(90),
-                        LocalDateTime.now().minusDays(100),
-                        HandlingEvent.Type.UNLOAD,
-                        SampleLocations.GOTHENBURG,
-                        voyage));
-        handlingEvents.add(
-                new HandlingEvent(
-                        cargo,
-                        LocalDateTime.now().minusDays(110),
-                        LocalDateTime.now().minusDays(120),
-                        HandlingEvent.Type.CLAIM,
-                        SampleLocations.GOTHENBURG));
-        handlingEvents.add(
-                new HandlingEvent(
-                        cargo,
-                        LocalDateTime.now().minusDays(130),
-                        LocalDateTime.now().minusDays(140),
-                        HandlingEvent.Type.CUSTOMS,
-                        SampleLocations.GOTHENBURG));
-
-        events.addAll(handlingEvents);
-        cargo.deriveDeliveryProgress(new HandlingHistory(events));
-        assertThat(cargo.getDelivery().misdirected()).isFalse();
-
-        // Try a couple of failing ones
-        cargo = setUpCargoWithItinerary(
-                SampleLocations.SHANGHAI,
-                SampleLocations.ROTTERDAM,
-                SampleLocations.GOTHENBURG);
-        handlingEvents = new ArrayList<>();
-
-        handlingEvents.add(
-                new HandlingEvent(
-                        cargo,
-                        LocalDateTime.now(),
-                        LocalDateTime.now(),
-                        HandlingEvent.Type.RECEIVE,
-                        SampleLocations.HANGZOU));
-        events.addAll(handlingEvents);
-        cargo.deriveDeliveryProgress(new HandlingHistory(events));
-
-        assertThat(cargo.getDelivery().misdirected()).isTrue();
-
-        cargo = setUpCargoWithItinerary(
-                SampleLocations.SHANGHAI,
-                SampleLocations.ROTTERDAM,
-                SampleLocations.GOTHENBURG);
-        handlingEvents = new ArrayList<>();
-
-        handlingEvents.add(
-                new HandlingEvent(
-                        cargo,
-                        LocalDateTime.now().minusDays(10),
-                        LocalDateTime.now().minusDays(20),
-                        HandlingEvent.Type.RECEIVE,
-                        SampleLocations.SHANGHAI));
-        handlingEvents.add(
-                new HandlingEvent(
-                        cargo,
-                        LocalDateTime.now().minusDays(30),
-                        LocalDateTime.now().minusDays(40),
-                        HandlingEvent.Type.LOAD,
-                        SampleLocations.SHANGHAI,
-                        voyage));
-        handlingEvents.add(
-                new HandlingEvent(
-                        cargo,
-                        LocalDateTime.now().minusDays(50),
-                        LocalDateTime.now().minusDays(60),
-                        HandlingEvent.Type.UNLOAD,
-                        SampleLocations.ROTTERDAM,
-                        voyage)
-        );
-        handlingEvents.add(
-                new HandlingEvent(
-                        cargo,
-                        LocalDateTime.now().minusDays(70),
-                        LocalDateTime.now().minusDays(80),
-                        HandlingEvent.Type.LOAD,
-                        SampleLocations.ROTTERDAM,
-                        voyage)
-        );
-
-        events.addAll(handlingEvents);
-        cargo.deriveDeliveryProgress(new HandlingHistory(events));
-
-        assertThat(cargo.getDelivery().misdirected()).isTrue();
-
-        cargo = setUpCargoWithItinerary(
-                SampleLocations.SHANGHAI,
-                SampleLocations.ROTTERDAM,
-                SampleLocations.GOTHENBURG);
-        handlingEvents = new ArrayList<>();
-
-        handlingEvents.add(
-                new HandlingEvent(
-                        cargo,
-                        LocalDateTime.now().minusDays(10),
-                        LocalDateTime.now().minusDays(20),
-                        HandlingEvent.Type.RECEIVE,
-                        SampleLocations.SHANGHAI));
-        handlingEvents.add(
-                new HandlingEvent(
-                        cargo,
-                        LocalDateTime.now().minusDays(30),
-                        LocalDateTime.now().minusDays(40),
-                        HandlingEvent.Type.LOAD,
-                        SampleLocations.SHANGHAI,
-                        voyage));
-        handlingEvents.add(
-                new HandlingEvent(
-                        cargo,
-                        LocalDateTime.now().minusDays(50),
-                        LocalDateTime.now().minusDays(60),
-                        HandlingEvent.Type.UNLOAD,
-                        SampleLocations.ROTTERDAM,
-                        voyage));
-        handlingEvents.add(
-                new HandlingEvent(
-                        cargo,
-                        LocalDateTime.now(),
-                        LocalDateTime.now(),
-                        HandlingEvent.Type.CLAIM,
-                        SampleLocations.ROTTERDAM));
-
-        events.addAll(handlingEvents);
-        cargo.deriveDeliveryProgress(new HandlingHistory(events));
-
-        assertThat(cargo.getDelivery().misdirected()).isTrue();
+        for (HandlingEvent event : unexpected) {
+            cargo.deriveDeliveryProgress(new HandlingHistory(List.of(event)));
+            assertThat(cargo.getDelivery().lastEvent()).isEqualTo(event);
+            assertThat(cargo.getDelivery().misdirected()).isTrue();
+        }
     }
 
     private Cargo setUpCargoWithItinerary(Location origin, Location midpoint, Location destination) {
         Cargo cargo = new Cargo(
                 new TrackingId("CARGO1"),
-                RouteSpecification.of(origin, destination, LocalDate.now())
+                RouteSpecification.of(origin, destination, LocalDate.now().plusDays(1))
         );
 
         Itinerary itinerary = new Itinerary(

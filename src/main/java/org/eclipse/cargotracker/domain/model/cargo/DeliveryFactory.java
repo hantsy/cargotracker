@@ -101,7 +101,7 @@ public final class DeliveryFactory {
     }
 
     static boolean calculateMisdirectionStatus(Itinerary itinerary, HandlingEvent lastEvent) {
-        return lastEvent != null && !itinerary.isExpected(lastEvent);
+        return lastEvent != null && itinerary != null && !itinerary.isExpected(lastEvent);
     }
 
     static LocalDateTime calculateEta(Itinerary itinerary, RoutingStatus routingStatus, boolean misdirected) {
@@ -159,7 +159,7 @@ public final class DeliveryFactory {
     }
 
     static RoutingStatus calculateRoutingStatus(Itinerary itinerary, RouteSpecification routeSpecification) {
-        if (itinerary == null || itinerary == Itinerary.EMPTY) {
+        if (itinerary == null || itinerary.legs().isEmpty()) {
             return NOT_ROUTED;
         }
 

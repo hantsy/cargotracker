@@ -10,6 +10,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.Arrays;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -103,6 +104,24 @@ public class DeliveryFactoryTest {
 
         RouteSpecification wrongRouteSpec = RouteSpecification.of(SampleLocations.SHANGHAI, SampleLocations.NEWYORK, LocalDate.now());
         assertThat(DeliveryFactory.calculateRoutingStatus(itinerary, wrongRouteSpec)).isEqualTo(RoutingStatus.MISROUTED);
+    }
+
+    @Test
+    public void recalculatingDeliveryWithoutLegsKeepsCargoUnrouted() {
+        var spec = RouteSpecification.of(SampleLocations.SHANGHAI, SampleLocations.GOTHENBURG, LocalDate.now());
+        var cargo = new Cargo(new TrackingId("CARGO1"), spec);
+        var now = LocalDateTime.now();
+        var received = new HandlingEvent(cargo, now, now, HandlingEvent.Type.RECEIVE, spec.origin());
+
+        // A persistence provider can hydrate an empty embeddable or return null.
+        var delivery = DeliveryFactory.create(spec, new Itinerary(List.of()), received);
+        assertThat(delivery.routingStatus()).isEqualTo(RoutingStatus.NOT_ROUTED);
+        assertThat(delivery.misdirected()).isFalse();
+
+        var updated = DeliveryFactory.updateOnRouting(delivery, spec, null);
+        assertThat(updated.routingStatus()).isEqualTo(RoutingStatus.NOT_ROUTED);
+        assertThat(updated.misdirected()).isFalse();
+        assertThat(updated.lastEvent()).isEqualTo(received);
     }
 
     @Test
