@@ -25,10 +25,7 @@ public class UploadDirectoryScanner {
 
     // see: https://github.com/jakartaee/concurrency/issues/624
     // The @Asynchronous(runAt...) not started automatically when the bean is initialized.
-    @Asynchronous(runAt = {
-            @Schedule(cron = "*/2 * * * *"), //every 2 min
-            @Schedule(cron = "*/5 * * * * *") // every 5 seconds for testing purpose
-    })
+    @Asynchronous(runAt = @Schedule(cron = "*/2 * * * *"))
     public void processFiles() {
         jobOperator.start("EventFilesProcessorJob", null);
     }
