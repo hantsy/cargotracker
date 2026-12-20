@@ -1,6 +1,7 @@
 package org.eclipse.cargotracker.interfaces.handling.file;
 
 import jakarta.batch.operations.JobOperator;
+import jakarta.batch.operations.NoSuchJobException;
 import jakarta.enterprise.concurrent.Asynchronous;
 import jakarta.enterprise.concurrent.Schedule;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -14,6 +15,7 @@ import jakarta.inject.Inject;
  */
 @ApplicationScoped
 public class UploadDirectoryScanner {
+    private static final String JOB_NAME = "EventFilesProcessorJob";
 
     @Inject
     private JobOperator jobOperator;
@@ -26,7 +28,14 @@ public class UploadDirectoryScanner {
     // see: https://github.com/jakartaee/concurrency/issues/624
     // The @Asynchronous(runAt...) not started automatically when the bean is initialized.
     @Asynchronous(runAt = @Schedule(cron = "*/2 * * * *"))
-    public void processFiles() {
-        jobOperator.start("EventFilesProcessorJob", null);
+    public synchronized void processFiles() {
+        try {
+            if (!jobOperator.getRunningExecutions(JOB_NAME).isEmpty()) {
+                return;
+            }
+        } catch (NoSuchJobException firstRun) {
+            // The batch repository may not know this job until its first execution.
+        }
+        jobOperator.start(JOB_NAME, null);
     }
 }
