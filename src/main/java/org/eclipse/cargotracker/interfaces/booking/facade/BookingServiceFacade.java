@@ -31,6 +31,4 @@ public interface BookingServiceFacade {
     List<LocationDto> listShippingLocations();
 
     List<CargoRouteDto> listAllCargos();
-
-    List<String> listAllTrackingIds();
 }

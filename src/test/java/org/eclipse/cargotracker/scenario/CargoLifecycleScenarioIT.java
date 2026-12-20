@@ -674,71 +674,9 @@ public class CargoLifecycleScenarioIT {
         }
         LOGGER.log(Level.INFO, "cargo itinerary: {0}", cargo.getItinerary());
         LOGGER.log(Level.INFO, "cargo delivery: {0}", cargo.getDelivery());
-        // this.entityManager.refresh(cargo);
 
         return cargo;
-        //        var cargo = entityManager.createNamedQuery("Cargo.findByTrackingId", Cargo.class)
-        //                .setParameter("trackingId", trackingId).getSingleResult();
-        //        LOGGER.log(Level.INFO, "cargo itinerary: {0}", cargo.getItinerary());
-        //        LOGGER.log(Level.INFO, "cargo delivery: {0}", cargo.getDelivery());
-        //        return cargo;
     }
-
-    //    @Before
-    //    public void setUp() throws Exception {
-
-    /// /        routingService = routeSpecification -> {
-    //            if (routeSpecification.getOrigin().equals(SampleLocations.HONGKONG)) {
-    //                // Hongkong - NYC - Chicago - SampleLocations.STOCKHOLM, initial routing
-    //                return Arrays.asList(new Itinerary(Arrays.asList(
-    //                        new Leg(SampleVoyages.v100, SampleLocations.HONGKONG,
-    // SampleLocations.NEWYORK,
-    //                                DateUtil.toDateTime("2014-03-03", "00:00"),
-    // DateUtil.toDateTime("2014-03-09", "00:00")),
-    //                        new Leg(SampleVoyages.v200, SampleLocations.NEWYORK,
-    // SampleLocations.CHICAGO,
-    //                                DateUtil.toDateTime("2014-03-10", "00:00"),
-    // DateUtil.toDateTime("2014-03-14", "00:00")),
-    //                        new Leg(SampleVoyages.v200, SampleLocations.CHICAGO,
-    // SampleLocations.STOCKHOLM,
-    //                                DateUtil.toDateTime("2014-03-07", "00:00"),
-    // DateUtil.toDateTime("2014-03-11", "00:00")))));
-    //            } else {
-    //                // Tokyo - Hamburg - SampleLocations.STOCKHOLM, rerouting misdirected cargo
-    // from
-    //                // Tokyo
-    //                return Arrays.asList(new Itinerary(Arrays.asList(
-    //                        new Leg(SampleVoyages.v300, SampleLocations.TOKYO,
-    // SampleLocations.HAMBURG,
-    //                                DateUtil.toDateTime("2014-03-08", "00:00"),
-    // DateUtil.toDateTime("2014-03-12", "00:00")),
-    //                        new Leg(SampleVoyages.v400, SampleLocations.HAMBURG,
-    // SampleLocations.STOCKHOLM,
-    //                                DateUtil.toDateTime("2014-03-14", "00:00"),
-    // DateUtil.toDateTime("2014-03-15", "00:00")))));
-    //            }
-    //        };
-
-    //        applicationEvents = new SynchronousApplicationEventsStub();
-    // In-memory implementations of the repositories
-    //        handlingEventRepository = new HandlingEventRepositoryInMem();
-    //        cargoRepository = new CargoRepositoryInMem();
-    //        locationRepository = new LocationRepositoryInMem();
-    //        voyageRepository = new VoyageRepositoryInMem();
-    // Actual factories and application services, wired with stubbed or in-memory
-    // infrastructure
-    //        handlingEventFactory = new HandlingEventFactory(cargoRepository, voyageRepository,
-    // locationRepository);
-    //        cargoInspectionService = new CargoInspectionServiceImpl(applicationEvents,
-    // cargoRepository, handlingEventRepository);
-    //        handlingEventService = new DefaultHandlingEventService(handlingEventRepository,
-    // applicationEvents, handlingEventFactory);
-    //        bookingService = new BookingServiceImpl(cargoRepository, locationRepository,
-    // routingService);
-    // Circular dependency when doing synchrounous calls
-    //        ((SynchronousApplicationEventsStub)
-    // applicationEvents).setCargoInspectionService(cargoInspectionService);
-    //    }
 
     @ApplicationScoped
     public static class RoutingServiceStub implements RoutingService {

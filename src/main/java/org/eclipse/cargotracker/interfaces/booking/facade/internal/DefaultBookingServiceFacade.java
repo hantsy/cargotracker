@@ -103,15 +103,6 @@ public class DefaultBookingServiceFacade implements BookingServiceFacade, Serial
     }
 
     @Override
-    public List<String> listAllTrackingIds() {
-
-        return cargoRepository
-                .findAll().stream()
-                .map(cargo -> cargo.getTrackingId().id())
-                .toList();
-    }
-
-    @Override
     public CargoStatusDto loadCargoForTracking(String trackingIdValue) {
         TrackingId trackingId = new TrackingId(trackingIdValue);
         Cargo cargo = cargoRepository.find(trackingId);

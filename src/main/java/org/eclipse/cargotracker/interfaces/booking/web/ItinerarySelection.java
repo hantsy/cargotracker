@@ -4,7 +4,6 @@ import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import org.eclipse.cargotracker.interfaces.booking.facade.BookingServiceFacade;
-import org.eclipse.cargotracker.interfaces.booking.facade.dto.CargoRouteDto;
 import org.eclipse.cargotracker.interfaces.booking.facade.dto.RouteCandidateDto;
 
 import java.io.Serializable;
@@ -25,9 +24,8 @@ import java.util.List;
 public class ItinerarySelection implements Serializable {
 
     private static final long serialVersionUID = 1L;
-    List<RouteCandidateDto> routeCandidates;
+    private List<RouteCandidateDto> routeCandidates;
     private String trackingId;
-    private CargoRouteDto cargo;
     @Inject
     private BookingServiceFacade bookingServiceFacade;
 
@@ -43,16 +41,7 @@ public class ItinerarySelection implements Serializable {
         this.trackingId = trackingId;
     }
 
-    public CargoRouteDto getCargo() {
-        return cargo;
-    }
-
-    public List<RouteCandidateDto> getRouteCanditates() {
-        return routeCandidates;
-    }
-
     public void load() {
-        cargo = bookingServiceFacade.loadCargoForRouting(trackingId);
         routeCandidates = bookingServiceFacade.requestPossibleRoutesForCargo(trackingId);
     }
 

@@ -1,14 +1,11 @@
 package org.eclipse.cargotracker.interfaces.handling.file;
 
 import jakarta.batch.operations.JobOperator;
-import jakarta.enterprise.concurrent.Asynchronous;
 import jakarta.enterprise.concurrent.ManagedScheduledExecutorService;
-import jakarta.enterprise.concurrent.Schedule;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Observes;
 import jakarta.enterprise.event.Startup;
 import jakarta.inject.Inject;
-import org.eclipse.cargotracker.interfaces.booking.sse.CargoInspectedSseEventStub;
 
 import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
