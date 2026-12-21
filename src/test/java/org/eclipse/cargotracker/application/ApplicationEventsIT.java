@@ -49,6 +49,30 @@ public class ApplicationEventsIT {
     HandlingEventServiceStub handlingEventService;
     @Inject
     JMSContext jmsContext;
+    //    @Inject
+    //    private DeliveredCargoConsumer deliveredCargoConsumer;
+    // MSB can not be injected as normal CDI beans.
+    // https://rmannibucau.metawerx.net/post/cdi-proxy-interceptor-support-with-interceptionfactory
+    //
+    // And it can not be spied like simple POJO.
+    // https://github.com/topikachu/arquillian-extension-mockito
+    //    @Test
+    //    public void testCargoHasArrived() throws InterruptedException {
+    //        var deliveredCargoConsumerSpy = spy(deliveredCargoConsumer);
+    //        doNothing().when(deliveredCargoConsumerSpy).onMessage(any(Message.class));
+    //
+    //        var testCargo = new Cargo(new TrackingId("AAA"), new
+    // RouteSpecification(SampleLocations.HONGKONG, SampleLocations.NEWYORK,
+    // LocalDate.now().plusMonths(6)));
+    //        applicationEvents.cargoHasArrived(testCargo);
+    //
+    //        Thread.sleep(5000);
+    //
+    //        ArgumentCaptor<Message> argumentCaptor = ArgumentCaptor.forClass(Message.class);
+    //        verify(deliveredCargoConsumerSpy, atLeastOnce()).onMessage(argumentCaptor.capture());
+    //
+    //        assertThat(argumentCaptor.getValue().toString()).contains("AAA");
+    //    }
     @Inject
     private ApplicationEvents applicationEvents;
 

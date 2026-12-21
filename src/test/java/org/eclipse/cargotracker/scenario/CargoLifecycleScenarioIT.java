@@ -93,6 +93,9 @@ public class CargoLifecycleScenarioIT {
         // add fake routing service to isolate the external APIs.
         war.addClass(RoutingServiceStub.class);
 
+        // add JMS package
+        // addInfraMessaging(war);
+
         // Now pickup application service to setup in test.
         war.addClass(ApplicationEvents.class)
                 // use a ApplicationEvents stub bean instead to isolate the jms facilities
