@@ -3,6 +3,8 @@ package org.eclipse.cargotracker.infrastructure.routing;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
+import org.eclipse.cargotracker.application.LocationNotFoundException;
+import org.eclipse.cargotracker.application.VoyageNotFoundException;
 import org.eclipse.cargotracker.domain.model.cargo.Itinerary;
 import org.eclipse.cargotracker.domain.model.cargo.Leg;
 import org.eclipse.cargotracker.domain.model.cargo.RouteSpecification;
@@ -90,11 +92,11 @@ public class ExternalRoutingService implements RoutingService {
     private Leg toLeg(TransitEdge edge) {
         return new Leg(
                 voyageRepository.find(new VoyageNumber(edge.voyageNumber()))
-                        .orElseThrow(() -> new IllegalStateException("Unknown voyage: " + edge.voyageNumber())),
+                        .orElseThrow(() -> new VoyageNotFoundException(edge.voyageNumber())),
                 locationRepository.find(new UnLocode(edge.fromUnLocode()))
-                        .orElseThrow(() -> new IllegalStateException("Unknown location: " + edge.fromUnLocode())),
+                        .orElseThrow(() -> new LocationNotFoundException(edge.fromUnLocode())),
                 locationRepository.find(new UnLocode(edge.toUnLocode()))
-                        .orElseThrow(() -> new IllegalStateException("Unknown location: " + edge.toUnLocode())),
+                        .orElseThrow(() -> new LocationNotFoundException(edge.toUnLocode())),
                 edge.fromDate(),
                 edge.toDate());
     }

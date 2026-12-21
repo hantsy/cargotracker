@@ -38,7 +38,8 @@ public interface BookingService {
      * Requests a list of itineraries describing possible routes for this cargo.
      *
      * @param trackingId Cargo tracking ID
-     * @return A list of possible itineraries for this cargo
+     * @return possible itineraries, or an empty list if no routes match
+     * @throws CargoNotFoundException if the tracking ID is unknown
      */
     List<Itinerary> requestPossibleRoutesForCargo(
             @NotNull(message = "Tracking ID is required")
@@ -75,6 +76,7 @@ public interface BookingService {
             UnLocode unLocode
     );
 
+    /** @throws CargoNotFoundException if the tracking ID is unknown */
     void changeDeadline(
             @NotNull(message = "Tracking ID is required")
             @Valid

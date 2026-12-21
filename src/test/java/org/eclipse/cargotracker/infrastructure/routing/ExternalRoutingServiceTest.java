@@ -1,5 +1,7 @@
 package org.eclipse.cargotracker.infrastructure.routing;
 
+import org.eclipse.cargotracker.application.LocationNotFoundException;
+import org.eclipse.cargotracker.application.VoyageNotFoundException;
 import org.eclipse.cargotracker.domain.model.cargo.Cargo;
 import org.eclipse.cargotracker.domain.model.cargo.Itinerary;
 import org.eclipse.cargotracker.domain.model.cargo.Leg;
@@ -24,6 +26,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.atLeastOnce;
@@ -46,6 +49,26 @@ public class ExternalRoutingServiceTest {
         this.externalRoutingService =
                 new ExternalRoutingService(
                         locationRepository, voyageRepository, graphTraversalResourceClient);
+    }
+
+    @Test
+    void reportsUnknownReferencesReturnedByThePathfinder() {
+        var start = LocalDateTime.now();
+        var spec = RouteSpecification.of(SampleLocations.HONGKONG, SampleLocations.HELSINKI,
+                start.toLocalDate().plusDays(5));
+        var edge = new TransitEdge("CM002", "CNHKG", "FIHEL", start, start.plusDays(1));
+        when(graphTraversalResourceClient.findShortestPath(anyString(), anyString()))
+                .thenReturn(List.of(new TransitPath(List.of(edge))));
+
+        assertThatExceptionOfType(VoyageNotFoundException.class)
+                .isThrownBy(() -> externalRoutingService.fetchRoutesForSpecification(spec))
+                .withMessageContaining("CM002");
+
+        when(voyageRepository.find(new VoyageNumber("CM002"))).thenReturn(Optional.of(SampleVoyages.CM002));
+        when(locationRepository.find(new UnLocode("CNHKG"))).thenReturn(Optional.of(SampleLocations.HONGKONG));
+        assertThatExceptionOfType(LocationNotFoundException.class)
+                .isThrownBy(() -> externalRoutingService.fetchRoutesForSpecification(spec))
+                .withMessageContaining("FIHEL");
     }
 
     @Test

@@ -35,7 +35,9 @@ class BookingServiceTest {
         var id = new TrackingId("UNKNOWN");
         when(repository.find(id)).thenReturn(Optional.empty());
 
-        assertThat(service.requestPossibleRoutesForCargo(id)).isEmpty();
+        assertThatExceptionOfType(CargoNotFoundException.class)
+                .isThrownBy(() -> service.requestPossibleRoutesForCargo(id))
+                .withMessageContaining(id.id());
         assertThatExceptionOfType(CargoNotFoundException.class)
                 .isThrownBy(() -> service.assignCargoToRoute(Itinerary.EMPTY, id))
                 .withMessageContaining(id.id());
@@ -44,6 +46,20 @@ class BookingServiceTest {
                 .withMessageContaining(id.id());
         verifyNoInteractions(routing);
         verify(repository, never()).store(any());
+    }
+
+    @Test
+    void knownCargoCanHaveNoMatchingRoutes() {
+        var repository = mock(CargoRepository.class);
+        var routing = mock(RoutingService.class);
+        var service = new DefaultBookingService(repository, null, routing);
+        var id = new TrackingId("ABC123");
+        var spec = RouteSpecification.of(SampleLocations.STOCKHOLM, SampleLocations.HAMBURG, LocalDate.now().plusDays(5));
+        when(repository.find(id)).thenReturn(Optional.of(new Cargo(id, spec)));
+        when(routing.fetchRoutesForSpecification(spec)).thenReturn(List.of());
+
+        assertThat(service.requestPossibleRoutesForCargo(id)).isEmpty();
+        verify(routing).fetchRoutesForSpecification(spec);
     }
 
     @Test

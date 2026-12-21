@@ -67,10 +67,8 @@ public class DefaultBookingService implements BookingService {
 
     @Override
     public List<Itinerary> requestPossibleRoutesForCargo(TrackingId trackingId) {
-        return cargoRepository.find(trackingId)
-                .map(Cargo::getRouteSpecification)
-                .map(routingService::fetchRoutesForSpecification)
-                .orElseGet(List::of);
+        Cargo cargo = requireCargo(trackingId);
+        return routingService.fetchRoutesForSpecification(cargo.getRouteSpecification());
     }
 
     @Override

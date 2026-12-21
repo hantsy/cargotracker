@@ -68,9 +68,8 @@ public class DefaultBookingServiceFacade implements BookingServiceFacade, Serial
 
     @Override
     public CargoRouteDto loadCargoForRouting(String trackingId) {
-        return cargoRepository.find(new TrackingId(trackingId))
-                .map(new CargoRouteDtoAssembler()::toDto)
-                .orElseThrow(() -> new CargoNotFoundException(trackingId));
+        Cargo cargo = requireCargo(new TrackingId(trackingId));
+        return new CargoRouteDtoAssembler().toDto(cargo);
     }
 
     @Override
@@ -105,11 +104,15 @@ public class DefaultBookingServiceFacade implements BookingServiceFacade, Serial
     @Override
     public CargoStatusDto loadCargoForTracking(String trackingIdValue) {
         TrackingId trackingId = new TrackingId(trackingIdValue);
+        Cargo cargo = requireCargo(trackingId);
+        var events = handlingEventRepository.lookupHandlingHistoryOfCargo(trackingId)
+                .getDistinctEventsByCompletionTime();
+        return new CargoStatusDtoAssembler().toDto(cargo, events);
+    }
+
+    private Cargo requireCargo(TrackingId trackingId) {
         return cargoRepository.find(trackingId)
-                .map(cargo -> new CargoStatusDtoAssembler().toDto(cargo,
-                        handlingEventRepository.lookupHandlingHistoryOfCargo(trackingId)
-                                .getDistinctEventsByCompletionTime()))
-                .orElse(null);
+                .orElseThrow(() -> new CargoNotFoundException(trackingId.id()));
     }
 
     @Override

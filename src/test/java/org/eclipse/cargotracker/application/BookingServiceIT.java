@@ -93,7 +93,8 @@ public class BookingServiceIT {
 
         // add target BookingService for test
         war.addClasses(BookingService.class, DefaultBookingService.class,
-                CargoNotFoundException.class, InvalidItineraryException.class, LocationNotFoundException.class);
+                CargoNotFoundException.class, InvalidItineraryException.class,
+                LocationNotFoundException.class, VoyageNotFoundException.class);
 
         addDomainService(war);
         war.addClass(ExternalRoutingService.class)

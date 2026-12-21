@@ -5,6 +5,8 @@ import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import org.eclipse.cargotracker.application.CargoNotFoundException;
 import org.eclipse.cargotracker.application.InvalidItineraryException;
+import org.eclipse.cargotracker.application.LocationNotFoundException;
+import org.eclipse.cargotracker.application.VoyageNotFoundException;
 import org.eclipse.cargotracker.interfaces.booking.facade.BookingServiceFacade;
 import org.eclipse.cargotracker.interfaces.booking.facade.dto.RouteCandidateDto;
 import org.omnifaces.util.Messages;
@@ -44,8 +46,16 @@ public class ItinerarySelection implements Serializable {
         this.trackingId = trackingId;
     }
 
-    public void load() {
-        routeCandidates = bookingServiceFacade.requestPossibleRoutesForCargo(trackingId);
+    public String load() {
+        try {
+            routeCandidates = bookingServiceFacade.requestPossibleRoutesForCargo(trackingId);
+            return null;
+        } catch (CargoNotFoundException e) {
+            return CargoDetails.cargoNotFound(trackingId);
+        } catch (LocationNotFoundException | VoyageNotFoundException e) {
+            Messages.addFlashGlobalError("Cannot load routes. {0}", e.getMessage());
+            return "show.xhtml?faces-redirect=true&trackingId=" + trackingId;
+        }
     }
 
     public String assignItinerary(int routeIndex) {
@@ -54,10 +64,9 @@ public class ItinerarySelection implements Serializable {
             bookingServiceFacade.assignCargoToRoute(trackingId, route);
         } catch (CargoNotFoundException e) {
             return CargoDetails.cargoNotFound(trackingId);
-        } catch (InvalidItineraryException e) {
+        } catch (InvalidItineraryException | LocationNotFoundException | VoyageNotFoundException e) {
             Messages.addGlobalWarn("This route is no longer valid. Review the updated options.");
-            load();
-            return null;
+            return load();
         }
 
         return "show.xhtml?faces-redirect=true&trackingId=" + trackingId;

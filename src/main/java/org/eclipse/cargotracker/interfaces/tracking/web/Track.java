@@ -4,6 +4,7 @@ import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import jakarta.transaction.Transactional;
+import org.eclipse.cargotracker.application.CargoNotFoundException;
 import org.eclipse.cargotracker.domain.model.cargo.CargoRepository;
 import org.eclipse.cargotracker.domain.model.cargo.TrackingId;
 import org.eclipse.cargotracker.domain.model.handling.HandlingEventRepository;
@@ -55,12 +56,14 @@ public class Track implements Serializable {
     @Transactional(Transactional.TxType.REQUIRED)
     public void onTrackById() {
         TrackingId id = new TrackingId(trackingId);
-        cargo = cargoRepository.find(id)
-                .map(found -> new CargoTrackingViewAdapter(found,
-                        handlingEventRepository.lookupHandlingHistoryOfCargo(id)
-                                .getDistinctEventsByCompletionTime()))
-                .orElse(null);
-        if (cargo == null) {
+        try {
+            var found = cargoRepository.find(id)
+                    .orElseThrow(() -> new CargoNotFoundException(id.id()));
+            var events = handlingEventRepository.lookupHandlingHistoryOfCargo(id)
+                    .getDistinctEventsByCompletionTime();
+            cargo = new CargoTrackingViewAdapter(found, events);
+        } catch (CargoNotFoundException e) {
+            cargo = null;
             Messages.addFlashGlobalError("Cargo with tracking ID: {0} not found.", trackingId);
         }
     }
