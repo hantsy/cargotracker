@@ -9,8 +9,7 @@
             <f:viewParam name="trackingId" value="#{cargoDetails.trackingId}"/>
             <f:viewParam name="trackingId" value="#{itinerarySelection.trackingId}"/>
             <f:viewAction action="#{cargoDetails.load}" onPostback="true"/>
-            <!-- Keep the displayed candidates in view scope: a new search can change their order. -->
-            <f:viewAction action="#{itinerarySelection.load}"/>
+            <f:viewAction action="#{itinerarySelection.load}" onPostback="true"/>
         </f:metadata>
     </ui:define>
     <ui:define name="title">Route Cargo</ui:define>

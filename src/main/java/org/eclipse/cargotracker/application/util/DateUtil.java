@@ -1,17 +1,17 @@
 package org.eclipse.cargotracker.application.util;
 
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
-import java.time.format.ResolverStyle;
-import java.util.Locale;
 
 /**
  * A few utilities for working with Date.
  */
 public class DateUtil {
-    // The wire format uses English AM/PM, independent of the server's default locale.
+    public static final String DATE_TIME_FORMAT = "M/d/yyyy h:m a";
+
     private static final DateTimeFormatter DATE_TIME_FORMATTER =
-            DateTimeFormatter.ofPattern("M/d/uuuu h:m a", Locale.US).withResolverStyle(ResolverStyle.STRICT);
+            DateTimeFormatter.ofPattern(DATE_TIME_FORMAT).withZone(ZoneId.systemDefault());
 
     private DateUtil() {
     }

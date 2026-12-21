@@ -5,6 +5,7 @@ import org.eclipse.cargotracker.domain.model.cargo.Cargo;
 import org.eclipse.cargotracker.domain.model.cargo.Delivery;
 import org.eclipse.cargotracker.domain.model.cargo.HandlingActivity;
 import org.eclipse.cargotracker.domain.model.handling.HandlingEvent;
+import org.eclipse.cargotracker.domain.model.voyage.VoyageNumber;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -86,10 +87,8 @@ public class CargoTrackingViewAdapter {
         Delivery delivery = cargo.getDelivery();
 
         return switch (delivery.transportStatus()) {
-            case IN_PORT -> """
-                    In port %s""".formatted(delivery.lastKnownLocation().getName());
-            case ONBOARD_CARRIER -> """
-                    Onboard voyage %s""".formatted(delivery.currentVoyage().getVoyageNumber().number());
+            case IN_PORT -> "In port " + delivery.lastKnownLocation().getName();
+            case ONBOARD_CARRIER -> "Onboard voyage " + delivery.currentVoyage().getVoyageNumber().number();
             case CLAIMED -> "Claimed";
             case NOT_RECEIVED -> "Not received";
             case UNKNOWN -> "Unknown";
@@ -121,12 +120,11 @@ public class CargoTrackingViewAdapter {
         String text = "Next expected activity is to ";
         HandlingEvent.Type type = activity.type();
         final String typeName = type.name().toLowerCase();
+        final String voyageNumber = activity.voyage().getVoyageNumber().number();
         final String locationName = activity.location().getName();
         return switch (type) {
-            case LOAD -> "%s%s cargo onto voyage %s in %s"
-                    .formatted(text, typeName, activity.voyage().getVoyageNumber().number(), locationName);
-            case UNLOAD -> "%s%s cargo off of %s in %s"
-                    .formatted(text, typeName, activity.voyage().getVoyageNumber().number(), locationName);
+            case LOAD -> "%s%s cargo onto voyage %s in %s".formatted(text, typeName, voyageNumber, locationName);
+            case UNLOAD -> "%s%s cargo off of %s in %s".formatted(text, typeName, voyageNumber, locationName);
             default -> "%s%s cargo in %s".formatted(text, typeName, locationName);
         };
     }

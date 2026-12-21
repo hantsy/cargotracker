@@ -22,9 +22,7 @@ import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
-import java.util.Optional;
 
-import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.mock;
@@ -59,12 +57,10 @@ public class CargoInspectionServiceTest {
     }
 
     @Test
-    public void testCargoIsMissing() {
-        when(cargoRepository.find(any(TrackingId.class))).thenReturn(Optional.empty());
+    public void testCargoIsNull() {
+        when(cargoRepository.find(any(TrackingId.class))).thenReturn(null);
 
-        assertThatExceptionOfType(CargoNotFoundException.class)
-                .isThrownBy(() -> service.inspectCargo(new TrackingId("ABC123")))
-                .withMessageContaining("ABC123");
+        service.inspectCargo(new TrackingId("ABC123"));
 
         verify(cargoRepository, times(1)).find(any(TrackingId.class));
         verifyNoMoreInteractions(cargoRepository);
@@ -77,7 +73,7 @@ public class CargoInspectionServiceTest {
                 new TrackingId("ABC"),
                 RouteSpecification.of(SampleLocations.DALLAS, SampleLocations.HONGKONG, LocalDate.now())
         );
-        when(cargoRepository.find(any(TrackingId.class))).thenReturn(Optional.of(cargo));
+        when(cargoRepository.find(any(TrackingId.class))).thenReturn(cargo);
         when(handlingEventRepository.lookupHandlingHistoryOfCargo(any(TrackingId.class)))
                 .thenReturn(new HandlingHistory(Collections.emptyList()));
         doNothing().when(applicationEvents).cargoWasMisdirected(any(Cargo.class));
@@ -119,7 +115,7 @@ public class CargoInspectionServiceTest {
                         )
                 )
         );
-        when(cargoRepository.find(any(TrackingId.class))).thenReturn(Optional.of(cargo));
+        when(cargoRepository.find(any(TrackingId.class))).thenReturn(cargo);
         when(handlingEventRepository.lookupHandlingHistoryOfCargo(any(TrackingId.class)))
                 .thenReturn(
                         new HandlingHistory(
@@ -203,7 +199,7 @@ public class CargoInspectionServiceTest {
                         )
                 )
         );
-        when(cargoRepository.find(any(TrackingId.class))).thenReturn(Optional.of(cargo));
+        when(cargoRepository.find(any(TrackingId.class))).thenReturn(cargo);
         when(handlingEventRepository.lookupHandlingHistoryOfCargo(any(TrackingId.class)))
                 .thenReturn(
                         new HandlingHistory(

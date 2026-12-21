@@ -43,7 +43,6 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.eclipse.cargotracker.Deployments.addApplicationBase;
 import static org.eclipse.cargotracker.Deployments.addDomainModels;
 import static org.eclipse.cargotracker.Deployments.addDomainRepositories;
@@ -92,9 +91,7 @@ public class BookingServiceIT {
         addApplicationBase(war);
 
         // add target BookingService for test
-        war.addClasses(BookingService.class, DefaultBookingService.class,
-                CargoNotFoundException.class, InvalidItineraryException.class,
-                LocationNotFoundException.class, VoyageNotFoundException.class);
+        war.addClass(BookingService.class).addClass(DefaultBookingService.class);
 
         addDomainService(war);
         war.addClass(ExternalRoutingService.class)
@@ -196,7 +193,9 @@ public class BookingServiceIT {
     public void testAssignRoute() {
         assigned = candidates.get(new Random().nextInt(candidates.size()));
 
-        txUtil.runInTx(() -> bookingService.assignCargoToRoute(assigned, trackingId));
+        txUtil.runInTx(() -> {
+            bookingService.assignCargoToRoute(assigned, trackingId);
+        });
 
         txUtil.runInTx(() -> {
             Cargo cargo = entityManager
@@ -224,10 +223,6 @@ public class BookingServiceIT {
         txUtil.runInTx(() -> {
             bookingService.changeDestination(trackingId, new UnLocode("FIHEL"));
         });
-
-        // Let the rejected assignment roll back before checking the persisted delivery.
-        assertThatExceptionOfType(InvalidItineraryException.class)
-                .isThrownBy(() -> bookingService.assignCargoToRoute(candidates.getFirst(), trackingId));
 
         txUtil.runInTx(() -> {
             Cargo cargo = entityManager

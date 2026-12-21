@@ -24,16 +24,11 @@ public class TrackingEventsDtoAssembler {
 
     private String descriptionFrom(HandlingEvent.Type type, String location, String voyageNumber) {
         return switch (type) {
-            case LOAD -> """
-                    Loaded onto voyage %s in %s""".formatted(voyageNumber, location);
-            case UNLOAD -> """
-                    Unloaded off voyage %s in %s""".formatted(voyageNumber, location);
-            case RECEIVE -> """
-                    Received in %s""".formatted(location);
-            case CLAIM -> """
-                    Claimed in %s""".formatted(location);
-            case CUSTOMS -> """
-                    Cleared customs in %s""".formatted(location);
+            case LOAD -> "Loaded onto voyage " + voyageNumber + " in " + location;
+            case UNLOAD -> "Unloaded off voyage " + voyageNumber + " in " + location;
+            case RECEIVE -> "Received in " + location;
+            case CLAIM -> "Claimed in " + location;
+            case CUSTOMS -> "Cleared customs in " + location;
             default -> "[Unknown]";
         };
     }

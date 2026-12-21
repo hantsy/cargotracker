@@ -63,12 +63,9 @@ public class HandlingEventFactory implements Serializable {
             UnLocode unlocode,
             HandlingEvent.Type type)
             throws CannotCreateHandlingEventException {
-        Cargo cargo = cargoRepository.find(trackingId)
-                .orElseThrow(() -> new UnknownCargoException(trackingId));
-        Voyage voyage = voyageNumber == null ? null : voyageRepository.find(voyageNumber)
-                .orElseThrow(() -> new UnknownVoyageException(voyageNumber));
-        Location location = locationRepository.find(unlocode)
-                .orElseThrow(() -> new UnknownLocationException(unlocode));
+        Cargo cargo = findCargo(trackingId);
+        Voyage voyage = findVoyage(voyageNumber);
+        Location location = findLocation(unlocode);
 
         try {
             if (voyage == null) {
@@ -80,5 +77,39 @@ public class HandlingEventFactory implements Serializable {
         } catch (Exception e) {
             throw new CannotCreateHandlingEventException(e);
         }
+    }
+
+    private Cargo findCargo(TrackingId trackingId) throws UnknownCargoException {
+        Cargo cargo = cargoRepository.find(trackingId);
+
+        if (cargo == null) {
+            throw new UnknownCargoException(trackingId);
+        }
+
+        return cargo;
+    }
+
+    private Voyage findVoyage(VoyageNumber voyageNumber) throws UnknownVoyageException {
+        if (voyageNumber == null) {
+            return null;
+        }
+
+        Voyage voyage = voyageRepository.find(voyageNumber);
+
+        if (voyage == null) {
+            throw new UnknownVoyageException(voyageNumber);
+        }
+
+        return voyage;
+    }
+
+    private Location findLocation(UnLocode unlocode) throws UnknownLocationException {
+        Location location = locationRepository.find(unlocode);
+
+        if (location == null) {
+            throw new UnknownLocationException(unlocode);
+        }
+
+        return location;
     }
 }

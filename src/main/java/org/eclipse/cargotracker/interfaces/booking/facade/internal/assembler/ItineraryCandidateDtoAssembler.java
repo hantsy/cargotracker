@@ -1,7 +1,5 @@
 package org.eclipse.cargotracker.interfaces.booking.facade.internal.assembler;
 
-import org.eclipse.cargotracker.application.LocationNotFoundException;
-import org.eclipse.cargotracker.application.VoyageNotFoundException;
 import org.eclipse.cargotracker.domain.model.cargo.Itinerary;
 import org.eclipse.cargotracker.domain.model.cargo.Leg;
 import org.eclipse.cargotracker.domain.model.location.Location;
@@ -37,17 +35,22 @@ public class ItineraryCandidateDtoAssembler {
             RouteCandidateDto routeCandidate,
             VoyageRepository voyageRepository,
             LocationRepository locationRepository) {
-        List<Leg> legs = routeCandidate.legs().stream()
-                .map(leg -> {
-                    Voyage voyage = voyageRepository.find(new VoyageNumber(leg.voyageNumber()))
-                            .orElseThrow(() -> new VoyageNotFoundException(leg.voyageNumber()));
-                    Location from = locationRepository.find(new UnLocode(leg.from().code()))
-                            .orElseThrow(() -> new LocationNotFoundException(leg.from().code()));
-                    Location to = locationRepository.find(new UnLocode(leg.to().code()))
-                            .orElseThrow(() -> new LocationNotFoundException(leg.to().code()));
-                    return new Leg(voyage, from, to, leg.loadTime(), leg.unloadTime());
-                })
-                .toList();
+        List<Leg> legs =
+                routeCandidate.legs().stream()
+                        .map(
+                                leg -> {
+                                    VoyageNumber voyageNumber =
+                                            new VoyageNumber(leg.voyageNumber());
+                                    Voyage voyage = voyageRepository.find(voyageNumber);
+                                    Location from =
+                                            locationRepository.find(
+                                                    new UnLocode(leg.from().code()));
+                                    Location to =
+                                            locationRepository.find(new UnLocode(leg.to().code()));
+                                    return new Leg(
+                                            voyage, from, to, leg.loadTime(), leg.unloadTime());
+                                })
+                        .toList();
 
         return new Itinerary(legs);
     }

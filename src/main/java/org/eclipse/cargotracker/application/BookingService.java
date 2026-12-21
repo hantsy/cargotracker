@@ -17,8 +17,6 @@ public interface BookingService {
 
     /**
      * Registers a new cargo in the tracking system, not yet routed.
-     *
-     * @throws LocationNotFoundException if the origin or destination is unknown
      */
     TrackingId bookNewCargo(
             @NotNull(message = "Origin is required")
@@ -38,8 +36,7 @@ public interface BookingService {
      * Requests a list of itineraries describing possible routes for this cargo.
      *
      * @param trackingId Cargo tracking ID
-     * @return possible itineraries, or an empty list if no routes match
-     * @throws CargoNotFoundException if the tracking ID is unknown
+     * @return A list of possible itineraries for this cargo
      */
     List<Itinerary> requestPossibleRoutesForCargo(
             @NotNull(message = "Tracking ID is required")
@@ -47,12 +44,6 @@ public interface BookingService {
             TrackingId trackingId
     );
 
-    /**
-     * Assigns an itinerary that satisfies the cargo's current route specification.
-     *
-     * @throws CargoNotFoundException if the tracking ID is unknown
-     * @throws InvalidItineraryException if the itinerary does not satisfy the specification
-     */
     void assignCargoToRoute(
             @NotNull(message = "Itinerary is required")
             @Valid
@@ -62,10 +53,6 @@ public interface BookingService {
             TrackingId trackingId
     );
 
-    /**
-     * @throws CargoNotFoundException if the tracking ID is unknown
-     * @throws LocationNotFoundException if the new destination is unknown
-     */
     void changeDestination(
             @NotNull(message = "Tracking ID is required")
             @Valid
@@ -76,7 +63,6 @@ public interface BookingService {
             UnLocode unLocode
     );
 
-    /** @throws CargoNotFoundException if the tracking ID is unknown */
     void changeDeadline(
             @NotNull(message = "Tracking ID is required")
             @Valid

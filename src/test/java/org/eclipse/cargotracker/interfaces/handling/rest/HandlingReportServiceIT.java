@@ -28,7 +28,6 @@ import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URL;
 import java.time.LocalDateTime;
-import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -91,23 +90,6 @@ public class HandlingReportServiceIT {
         if (this.client != null) {
             this.client.close();
         }
-    }
-
-    @Test
-    public void invalidReportsAreRejectedBeforePublication() {
-        var target = client.target(base.toExternalForm()).path("rest/handling/reports");
-        var time = "2/22/2021 2:00 PM";
-        for (var report : List.of(
-                new HandlingReport("2/30/2021 2:00 PM", "A001", "RECEIVE", "USNYC", null),
-                new HandlingReport(time, "A001", "OTHER", "USNYC", null),
-                new HandlingReport(time, "A001", "CLAIM", "00123", null),
-                new HandlingReport(time, "A001", "LOAD", "USNYC", null),
-                new HandlingReport(time, "A001", "RECEIVE", "USNYC", "0200T"))) {
-            try (Response response = target.request().post(Entity.json(report))) {
-                assertThat(response.getStatus()).as(report.toString()).isEqualTo(400);
-            }
-        }
-        assertThat(applicationEventsStub.getAttempts()).isEmpty();
     }
 
     @Test

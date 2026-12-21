@@ -112,8 +112,8 @@ public class VoyageRepositoryIT {
     @Test
     public void testFind() {
         tx.runInTx(() -> {
-            assertThat(voyageRepository.find(new VoyageNumber("UNKNOWN"))).isEmpty();
-            Voyage result = voyageRepository.find(new VoyageNumber(voyageNumberIdString)).orElseThrow();
+            Voyage result = voyageRepository.find(new VoyageNumber(voyageNumberIdString));
+            assertThat(result).isNotNull();
             assertThat(result.getVoyageNumber().number()).isEqualTo(voyageNumberIdString);
 
             var movements = result.getSchedule().carrierMovements();

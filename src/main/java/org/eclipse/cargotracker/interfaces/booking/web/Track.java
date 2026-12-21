@@ -3,7 +3,6 @@ package org.eclipse.cargotracker.interfaces.booking.web;
 import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
-import org.eclipse.cargotracker.application.CargoNotFoundException;
 import org.eclipse.cargotracker.interfaces.booking.facade.BookingServiceFacade;
 import org.eclipse.cargotracker.interfaces.booking.facade.dto.CargoStatusDto;
 import org.omnifaces.util.Messages;
@@ -45,11 +44,10 @@ public class Track implements Serializable {
     }
 
     public void onTrackById() {
-        try {
-            cargo = bookingServiceFacade.loadCargoForTracking(trackingId);
-        } catch (CargoNotFoundException e) {
-            cargo = null;
-            Messages.addGlobalError("Cargo with tracking ID: {0} not found.", trackingId);
+        cargo = bookingServiceFacade.loadCargoForTracking(this.trackingId);
+
+        if (cargo == null) {
+            Messages.addGlobalError("Cargo with tracking ID: " + this.trackingId + " not found.");
         }
     }
 }

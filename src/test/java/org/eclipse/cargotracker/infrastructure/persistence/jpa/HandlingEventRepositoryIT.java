@@ -101,10 +101,10 @@ public class HandlingEventRepositoryIT {
 
     @Test
     public void testSave() {
-        Location location = locationRepository.find(new UnLocode("SESTO")).orElseThrow();
+        Location location = locationRepository.find(new UnLocode("SESTO"));
 
         tx.runInTx(() -> {
-            Cargo cargo = cargoRepository.find(new TrackingId("ABC123")).orElseThrow();
+            Cargo cargo = cargoRepository.find(new TrackingId("ABC123"));
             LocalDateTime completionTime = LocalDateTime.now().minusDays(20);
             LocalDateTime registrationTime = LocalDateTime.now().minusDays(10);
             HandlingEvent event =

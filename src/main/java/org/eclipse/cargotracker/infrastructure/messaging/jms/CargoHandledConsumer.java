@@ -8,7 +8,6 @@ import jakarta.jms.Message;
 import jakarta.jms.MessageListener;
 import jakarta.jms.TextMessage;
 import org.eclipse.cargotracker.application.CargoInspectionService;
-import org.eclipse.cargotracker.application.CargoNotFoundException;
 import org.eclipse.cargotracker.domain.model.cargo.TrackingId;
 
 import java.util.logging.Level;
@@ -43,8 +42,6 @@ public class CargoHandledConsumer implements MessageListener {
             String trackingIdString = textMessage.getText();
 
             cargoInspectionService.inspectCargo(new TrackingId(trackingIdString));
-        } catch (CargoNotFoundException e) {
-            LOGGER.log(Level.WARNING, "Skipping cargo inspection: {0}", e.getMessage());
         } catch (JMSException e) {
             LOGGER.log(Level.SEVERE, "Error processing JMS message", e);
         }

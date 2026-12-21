@@ -35,10 +35,8 @@ public class CargoStatusDtoAssembler {
         Delivery delivery = cargo.getDelivery();
 
         return switch (delivery.transportStatus()) {
-            case IN_PORT -> """
-                    In port %s""".formatted(delivery.lastKnownLocation().getName());
-            case ONBOARD_CARRIER -> """
-                    Onboard voyage %s""".formatted(delivery.currentVoyage().getVoyageNumber().number());
+            case IN_PORT -> "In port " + delivery.lastKnownLocation().getName();
+            case ONBOARD_CARRIER -> "Onboard voyage " + delivery.currentVoyage().getVoyageNumber().number();
             case CLAIMED -> "Claimed";
             case NOT_RECEIVED -> "Not received";
             case UNKNOWN -> "Unknown";
@@ -63,19 +61,26 @@ public class CargoStatusDtoAssembler {
             return "";
         }
 
+        String text = "Next expected activity is to ";
         HandlingEvent.Type type = activity.type();
-        String typeName = type.name().toLowerCase();
-        String locationName = activity.location().getName();
 
         return switch (type) {
-            case LOAD -> """
-                    Next expected activity is to %s cargo onto voyage %s in %s"""
-                    .formatted(typeName, activity.voyage().getVoyageNumber().number(), locationName);
-            case UNLOAD -> """
-                    Next expected activity is to %s cargo off of %s in %s"""
-                    .formatted(typeName, activity.voyage().getVoyageNumber().number(), locationName);
-            default -> """
-                    Next expected activity is to %s cargo in %s""".formatted(typeName, locationName);
+            case HandlingEvent.Type.LOAD -> text
+                    + type.name().toLowerCase()
+                    + " cargo onto voyage "
+                    + activity.voyage().getVoyageNumber()
+                    + " in "
+                    + activity.location().getName();
+            case HandlingEvent.Type.UNLOAD -> text
+                    + type.name().toLowerCase()
+                    + " cargo off of "
+                    + activity.voyage().getVoyageNumber()
+                    + " in "
+                    + activity.location().getName();
+            default -> text
+                    + type.name().toLowerCase()
+                    + " cargo in "
+                    + activity.location().getName();
         };
     }
 }

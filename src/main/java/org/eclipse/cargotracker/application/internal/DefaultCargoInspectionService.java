@@ -6,7 +6,6 @@ import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import org.eclipse.cargotracker.application.ApplicationEvents;
 import org.eclipse.cargotracker.application.CargoInspectionService;
-import org.eclipse.cargotracker.application.CargoNotFoundException;
 import org.eclipse.cargotracker.domain.model.cargo.Cargo;
 import org.eclipse.cargotracker.domain.model.cargo.CargoRepository;
 import org.eclipse.cargotracker.domain.model.cargo.TrackingId;
@@ -14,10 +13,14 @@ import org.eclipse.cargotracker.domain.model.handling.HandlingEventRepository;
 import org.eclipse.cargotracker.domain.model.handling.HandlingHistory;
 import org.eclipse.cargotracker.infrastructure.events.cdi.CargoInspected;
 
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
 @ApplicationScoped
-// Allow the JMS consumer to acknowledge stale notifications for missing cargo.
-@Transactional(dontRollbackOn = CargoNotFoundException.class)
+@Transactional
 public class DefaultCargoInspectionService implements CargoInspectionService {
+
+    private static final Logger LOGGER = Logger.getLogger(DefaultCargoInspectionService.class.getName());
 
     private ApplicationEvents applicationEvents;
     private CargoRepository cargoRepository;
@@ -43,8 +46,13 @@ public class DefaultCargoInspectionService implements CargoInspectionService {
 
     @Override
     public void inspectCargo(TrackingId trackingId) {
-        Cargo cargo = cargoRepository.find(trackingId)
-                .orElseThrow(() -> new CargoNotFoundException(trackingId.id()));
+        Cargo cargo = cargoRepository.find(trackingId);
+
+        if (cargo == null) {
+            LOGGER.log(Level.WARNING, "Can't inspect non-existing cargo {0}", trackingId);
+            return;
+        }
+
         HandlingHistory handlingHistory = handlingEventRepository.lookupHandlingHistoryOfCargo(trackingId);
 
         cargo.deriveDeliveryProgress(handlingHistory);

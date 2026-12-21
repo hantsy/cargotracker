@@ -3,6 +3,7 @@ package org.eclipse.cargotracker.infrastructure.persistence.jpa;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.NoResultException;
 import jakarta.transaction.Transactional;
 import org.eclipse.cargotracker.domain.model.cargo.Cargo;
 import org.eclipse.cargotracker.domain.model.cargo.CargoRepository;
@@ -10,14 +11,16 @@ import org.eclipse.cargotracker.domain.model.cargo.TrackingId;
 
 import java.io.Serializable;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 @ApplicationScoped
 @Transactional
 public class JpaCargoRepository implements CargoRepository, Serializable {
 
     private static final long serialVersionUID = 1L;
+    private static final Logger LOGGER = Logger.getLogger(JpaCargoRepository.class.getName());
 
     private EntityManager entityManager;
 
@@ -31,11 +34,20 @@ public class JpaCargoRepository implements CargoRepository, Serializable {
     }
 
     @Override
-    public Optional<Cargo> find(TrackingId trackingId) {
-        return Optional.ofNullable(entityManager
-                .createNamedQuery("Cargo.findByTrackingId", Cargo.class)
-                .setParameter("trackingId", trackingId)
-                .getSingleResultOrNull());
+    public Cargo find(TrackingId trackingId) {
+        Cargo cargo;
+
+        try {
+            cargo = entityManager
+                    .createNamedQuery("Cargo.findByTrackingId", Cargo.class)
+                    .setParameter("trackingId", trackingId)
+                    .getSingleResult();
+        } catch (NoResultException e) {
+            LOGGER.log(Level.FINE, "Find called on non-existant tracking ID.", e);
+            cargo = null;
+        }
+
+        return cargo;
     }
 
     @Override

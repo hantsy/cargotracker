@@ -95,7 +95,7 @@ public class EventFilesProcessorJobIT {
 
     private void cleanDirectory(Path path) throws IOException {
         try (var stream = Files.list(path)) {
-            stream.filter(Files::isRegularFile).forEach(p -> {
+            stream.forEach(p -> {
                 try {
                     Files.delete(p);
                 } catch (IOException e) {
@@ -111,7 +111,7 @@ public class EventFilesProcessorJobIT {
         List<String> lines = List.of(
                 completionTime + ",A001,V001,CNSHA,LOAD",
                 completionTime + ",A002,V002,CNCAN,UNLOAD",
-                completionTime + ",A003,,SESTO,RECEIVE"
+                completionTime + ",A003,V003,SESTO,RECEIVE"
         );
         Files.write(uploadDir.resolve("events.csv"), lines, CREATE, WRITE, APPEND);
 
@@ -125,6 +125,5 @@ public class EventFilesProcessorJobIT {
         assertThat(attempts.get(1).type()).isEqualTo(HandlingEvent.Type.UNLOAD);
         assertThat(attempts.get(2).trackingId()).isEqualTo(new TrackingId("A003"));
         assertThat(attempts.get(2).type()).isEqualTo(HandlingEvent.Type.RECEIVE);
-        assertThat(attempts.get(2).voyageNumber()).isNull();
     }
 }

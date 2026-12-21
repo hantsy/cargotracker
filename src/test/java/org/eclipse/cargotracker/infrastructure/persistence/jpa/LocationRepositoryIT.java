@@ -70,11 +70,12 @@ public class LocationRepositoryIT {
     @Test
     public void testFind() {
         final UnLocode melbourne = new UnLocode("AUMEL");
-        Location location = locationRepository.find(melbourne).orElseThrow();
+        Location location = locationRepository.find(melbourne);
+        assertThat(location).isNotNull();
         assertThat(location.getName()).isEqualTo("Melbourne");
         assertThat(location.getUnLocode()).isEqualTo(melbourne);
 
-        assertThat(locationRepository.find(new UnLocode("NOLOC"))).isEmpty();
+        assertThat(locationRepository.find(new UnLocode("NOLOC"))).isNull();
     }
 
     @Test

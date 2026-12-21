@@ -74,7 +74,7 @@ public class ApplicationEventsIT {
         // JmsApplicationEvents deps.
         war.addClass(ApplicationEvents.class).addClass(JmsApplicationEvents.class);
         // Stubbing Jms consumer deps.
-        war.addClasses(CargoInspectionService.class, CargoInspectionServiceStub.class, CargoNotFoundException.class);
+        war.addClass(CargoInspectionService.class).addClass(CargoInspectionServiceStub.class);
         war.addClass(HandlingEventService.class).addClass(HandlingEventServiceStub.class);
         war.addClass(HandlingEventRegistrationAttempt.class);
         war.addClass(SampleLocations.class)
@@ -130,16 +130,16 @@ public class ApplicationEventsIT {
                         LocalDateTime.now(),
                         trackingId,
                         SampleVoyages.v100.getVoyageNumber(),
-                        HandlingEvent.Type.LOAD,
+                        HandlingEvent.Type.RECEIVE,
                         SampleLocations.HONGKONG.getUnLocode());
         applicationEvents.receivedHandlingEventRegistrationAttempt(attempt);
 
-        await().atMost(Duration.ofSeconds(10))
+        await().atMost(Duration.ofMillis(1000))
                 .untilAsserted(
                         () -> {
                             assertThat(handlingEventService.getTrackingId()).isEqualTo(trackingId);
                             assertThat(handlingEventService.getType())
-                                    .isEqualTo(HandlingEvent.Type.LOAD);
+                                    .isEqualTo(HandlingEvent.Type.RECEIVE);
                             assertThat(handlingEventService.getVoyageNumber())
                                     .isEqualTo(SampleVoyages.v100.getVoyageNumber());
                             assertThat(handlingEventService.getUnLocode())
