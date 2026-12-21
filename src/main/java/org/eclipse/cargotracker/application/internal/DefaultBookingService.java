@@ -6,6 +6,7 @@ import jakarta.transaction.Transactional;
 import org.eclipse.cargotracker.application.BookingService;
 import org.eclipse.cargotracker.application.CargoNotFoundException;
 import org.eclipse.cargotracker.application.InvalidItineraryException;
+import org.eclipse.cargotracker.application.LocationNotFound;
 import org.eclipse.cargotracker.domain.model.cargo.Cargo;
 import org.eclipse.cargotracker.domain.model.cargo.CargoRepository;
 import org.eclipse.cargotracker.domain.model.cargo.Itinerary;
@@ -132,6 +133,6 @@ public class DefaultBookingService implements BookingService {
 
     private Location requireLocation(UnLocode code) {
         return locationRepository.find(code)
-                .orElseThrow(() -> new IllegalArgumentException("Unknown location: " + code.unlocode()));
+                .orElseThrow(() -> new LocationNotFound(code.unlocode()));
     }
 }

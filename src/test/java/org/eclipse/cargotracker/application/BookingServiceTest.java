@@ -19,7 +19,6 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
-import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -57,9 +56,28 @@ class BookingServiceTest {
         when(locations.find(origin.getUnLocode())).thenReturn(Optional.of(origin));
         when(locations.find(destination)).thenReturn(Optional.empty());
 
-        assertThatIllegalArgumentException().isThrownBy(() ->
-                service.bookNewCargo(origin.getUnLocode(), destination, LocalDate.now().plusDays(5)))
+        assertThatExceptionOfType(LocationNotFound.class)
+                .isThrownBy(() -> service.bookNewCargo(origin.getUnLocode(), destination, LocalDate.now().plusDays(5)))
                 .withMessageContaining(destination.unlocode());
+        verify(repository, never()).store(any());
+    }
+
+    @Test
+    void unknownDestinationLeavesExistingBookingUnchanged() {
+        var repository = mock(CargoRepository.class);
+        var locations = mock(LocationRepository.class);
+        var service = new DefaultBookingService(repository, locations, null);
+        var id = new TrackingId("ABC123");
+        var spec = RouteSpecification.of(SampleLocations.STOCKHOLM, SampleLocations.HAMBURG, LocalDate.now().plusDays(5));
+        var cargo = new Cargo(id, spec);
+        var destination = SampleLocations.HELSINKI.getUnLocode();
+        when(repository.find(id)).thenReturn(Optional.of(cargo));
+        when(locations.find(destination)).thenReturn(Optional.empty());
+
+        assertThatExceptionOfType(LocationNotFound.class)
+                .isThrownBy(() -> service.changeDestination(id, destination))
+                .withMessageContaining(destination.unlocode());
+        assertThat(cargo.getRouteSpecification()).isSameAs(spec);
         verify(repository, never()).store(any());
     }
 
