@@ -74,7 +74,7 @@ public class ApplicationEventsIT {
         // JmsApplicationEvents deps.
         war.addClass(ApplicationEvents.class).addClass(JmsApplicationEvents.class);
         // Stubbing Jms consumer deps.
-        war.addClass(CargoInspectionService.class).addClass(CargoInspectionServiceStub.class);
+        war.addClasses(CargoInspectionService.class, CargoInspectionServiceStub.class, CargoNotFoundException.class);
         war.addClass(HandlingEventService.class).addClass(HandlingEventServiceStub.class);
         war.addClass(HandlingEventRegistrationAttempt.class);
         war.addClass(SampleLocations.class)

@@ -24,6 +24,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.mock;
@@ -61,7 +62,9 @@ public class CargoInspectionServiceTest {
     public void testCargoIsMissing() {
         when(cargoRepository.find(any(TrackingId.class))).thenReturn(Optional.empty());
 
-        service.inspectCargo(new TrackingId("ABC123"));
+        assertThatExceptionOfType(CargoNotFoundException.class)
+                .isThrownBy(() -> service.inspectCargo(new TrackingId("ABC123")))
+                .withMessageContaining("ABC123");
 
         verify(cargoRepository, times(1)).find(any(TrackingId.class));
         verifyNoMoreInteractions(cargoRepository);
