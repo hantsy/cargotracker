@@ -18,7 +18,7 @@ public interface BookingService {
     /**
      * Registers a new cargo in the tracking system, not yet routed.
      *
-     * @throws LocationNotFound if the origin or destination is unknown
+     * @throws LocationNotFoundException if the origin or destination is unknown
      */
     TrackingId bookNewCargo(
             @NotNull(message = "Origin is required")
@@ -63,7 +63,7 @@ public interface BookingService {
 
     /**
      * @throws CargoNotFoundException if the tracking ID is unknown
-     * @throws LocationNotFound if the new destination is unknown
+     * @throws LocationNotFoundException if the new destination is unknown
      */
     void changeDestination(
             @NotNull(message = "Tracking ID is required")

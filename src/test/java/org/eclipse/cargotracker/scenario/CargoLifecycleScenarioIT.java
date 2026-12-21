@@ -12,7 +12,7 @@ import org.eclipse.cargotracker.application.CargoInspectionService;
 import org.eclipse.cargotracker.application.CargoNotFoundException;
 import org.eclipse.cargotracker.application.HandlingEventService;
 import org.eclipse.cargotracker.application.InvalidItineraryException;
-import org.eclipse.cargotracker.application.LocationNotFound;
+import org.eclipse.cargotracker.application.LocationNotFoundException;
 import org.eclipse.cargotracker.application.internal.DefaultBookingService;
 import org.eclipse.cargotracker.application.internal.DefaultCargoInspectionService;
 import org.eclipse.cargotracker.application.internal.DefaultHandlingEventService;
@@ -108,7 +108,7 @@ public class CargoLifecycleScenarioIT {
 
                 // add other application service
                 .addClass(BookingService.class)
-                .addClasses(CargoNotFoundException.class, InvalidItineraryException.class, LocationNotFound.class)
+                .addClasses(CargoNotFoundException.class, InvalidItineraryException.class, LocationNotFoundException.class)
                 .addClass(HandlingEventService.class)
                 .addClass(CargoInspectionService.class)
                 // Application layer components

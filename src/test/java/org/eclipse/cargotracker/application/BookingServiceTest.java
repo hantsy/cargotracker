@@ -56,7 +56,7 @@ class BookingServiceTest {
         when(locations.find(origin.getUnLocode())).thenReturn(Optional.of(origin));
         when(locations.find(destination)).thenReturn(Optional.empty());
 
-        assertThatExceptionOfType(LocationNotFound.class)
+        assertThatExceptionOfType(LocationNotFoundException.class)
                 .isThrownBy(() -> service.bookNewCargo(origin.getUnLocode(), destination, LocalDate.now().plusDays(5)))
                 .withMessageContaining(destination.unlocode());
         verify(repository, never()).store(any());
@@ -74,7 +74,7 @@ class BookingServiceTest {
         when(repository.find(id)).thenReturn(Optional.of(cargo));
         when(locations.find(destination)).thenReturn(Optional.empty());
 
-        assertThatExceptionOfType(LocationNotFound.class)
+        assertThatExceptionOfType(LocationNotFoundException.class)
                 .isThrownBy(() -> service.changeDestination(id, destination))
                 .withMessageContaining(destination.unlocode());
         assertThat(cargo.getRouteSpecification()).isSameAs(spec);
