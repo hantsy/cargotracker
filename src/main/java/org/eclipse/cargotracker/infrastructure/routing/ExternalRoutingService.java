@@ -89,9 +89,12 @@ public class ExternalRoutingService implements RoutingService {
 
     private Leg toLeg(TransitEdge edge) {
         return new Leg(
-                voyageRepository.find(new VoyageNumber(edge.voyageNumber())),
-                locationRepository.find(new UnLocode(edge.fromUnLocode())),
-                locationRepository.find(new UnLocode(edge.toUnLocode())),
+                voyageRepository.find(new VoyageNumber(edge.voyageNumber()))
+                        .orElseThrow(() -> new IllegalStateException("Unknown voyage: " + edge.voyageNumber())),
+                locationRepository.find(new UnLocode(edge.fromUnLocode()))
+                        .orElseThrow(() -> new IllegalStateException("Unknown location: " + edge.fromUnLocode())),
+                locationRepository.find(new UnLocode(edge.toUnLocode()))
+                        .orElseThrow(() -> new IllegalStateException("Unknown location: " + edge.toUnLocode())),
                 edge.fromDate(),
                 edge.toDate());
     }

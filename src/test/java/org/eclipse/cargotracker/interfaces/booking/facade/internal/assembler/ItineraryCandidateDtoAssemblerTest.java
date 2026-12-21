@@ -17,6 +17,7 @@ import org.junit.jupiter.api.Test;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
@@ -81,12 +82,12 @@ public class ItineraryCandidateDtoAssemblerTest {
                         LocalDateTime.now()));
 
         final LocationRepository locationRepository = mock(LocationRepository.class);
-        when(locationRepository.find(new UnLocode("AAAAA"))).thenReturn(SampleLocations.HONGKONG);
-        when(locationRepository.find(new UnLocode("BBBBB"))).thenReturn(SampleLocations.TOKYO);
-        when(locationRepository.find(new UnLocode("CCCCC"))).thenReturn(SampleLocations.CHICAGO);
+        when(locationRepository.find(new UnLocode("AAAAA"))).thenReturn(Optional.of(SampleLocations.HONGKONG));
+        when(locationRepository.find(new UnLocode("BBBBB"))).thenReturn(Optional.of(SampleLocations.TOKYO));
+        when(locationRepository.find(new UnLocode("CCCCC"))).thenReturn(Optional.of(SampleLocations.CHICAGO));
 
         final VoyageRepository voyageRepository = mock(VoyageRepository.class);
-        when(voyageRepository.find(new VoyageNumber("CM001"))).thenReturn(SampleVoyages.CM001);
+        when(voyageRepository.find(new VoyageNumber("CM001"))).thenReturn(Optional.of(SampleVoyages.CM001));
 
         // Tested call
         final Itinerary itinerary =

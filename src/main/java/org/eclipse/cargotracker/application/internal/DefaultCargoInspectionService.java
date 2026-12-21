@@ -46,14 +46,13 @@ public class DefaultCargoInspectionService implements CargoInspectionService {
 
     @Override
     public void inspectCargo(TrackingId trackingId) {
-        Cargo cargo = cargoRepository.find(trackingId);
+        cargoRepository.find(trackingId).ifPresentOrElse(
+                this::inspect,
+                () -> LOGGER.log(Level.WARNING, "Can't inspect non-existing cargo {0}", trackingId));
+    }
 
-        if (cargo == null) {
-            LOGGER.log(Level.WARNING, "Can't inspect non-existing cargo {0}", trackingId);
-            return;
-        }
-
-        HandlingHistory handlingHistory = handlingEventRepository.lookupHandlingHistoryOfCargo(trackingId);
+    private void inspect(Cargo cargo) {
+        HandlingHistory handlingHistory = handlingEventRepository.lookupHandlingHistoryOfCargo(cargo.getTrackingId());
 
         cargo.deriveDeliveryProgress(handlingHistory);
 

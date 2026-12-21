@@ -7,20 +7,58 @@ import org.eclipse.cargotracker.domain.model.cargo.Itinerary;
 import org.eclipse.cargotracker.domain.model.cargo.Leg;
 import org.eclipse.cargotracker.domain.model.cargo.RouteSpecification;
 import org.eclipse.cargotracker.domain.model.cargo.TrackingId;
+import org.eclipse.cargotracker.domain.model.location.LocationRepository;
 import org.eclipse.cargotracker.domain.model.location.SampleLocations;
 import org.eclipse.cargotracker.domain.model.voyage.SampleVoyages;
+import org.eclipse.cargotracker.domain.service.RoutingService;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 class BookingServiceTest {
+    @Test
+    void missingCargoCannotBeRoutedOrUpdated() {
+        var repository = mock(CargoRepository.class);
+        var routing = mock(RoutingService.class);
+        var service = new DefaultBookingService(repository, null, routing);
+        var id = new TrackingId("UNKNOWN");
+        when(repository.find(id)).thenReturn(Optional.empty());
+
+        assertThat(service.requestPossibleRoutesForCargo(id)).isEmpty();
+        assertThat(service.assignCargoToRoute(Itinerary.EMPTY, id)).isFalse();
+        assertThatIllegalArgumentException().isThrownBy(() -> service.changeDeadline(id, LocalDate.now()))
+                .withMessageContaining(id.id());
+        verifyNoInteractions(routing);
+        verify(repository, never()).store(any());
+    }
+
+    @Test
+    void rejectsMissingDestinationBeforeStoringABooking() {
+        var repository = mock(CargoRepository.class);
+        var locations = mock(LocationRepository.class);
+        var service = new DefaultBookingService(repository, locations, null);
+        var origin = SampleLocations.STOCKHOLM;
+        var destination = SampleLocations.HAMBURG.getUnLocode();
+        when(locations.find(origin.getUnLocode())).thenReturn(Optional.of(origin));
+        when(locations.find(destination)).thenReturn(Optional.empty());
+
+        assertThatIllegalArgumentException().isThrownBy(() ->
+                service.bookNewCargo(origin.getUnLocode(), destination, LocalDate.now().plusDays(5)))
+                .withMessageContaining(destination.unlocode());
+        verify(repository, never()).store(any());
+    }
+
     @Test
     void rechecksTheDeadlineBeforeAssigningAPreviouslyOfferedRoute() {
         var repository = mock(CargoRepository.class);
@@ -30,7 +68,7 @@ class BookingServiceTest {
         var to = SampleLocations.HAMBURG;
         var arrival = LocalDate.now().plusDays(5);
         var cargo = new Cargo(id, RouteSpecification.of(from, to, arrival.plusDays(1)));
-        when(repository.find(id)).thenReturn(cargo);
+        when(repository.find(id)).thenReturn(Optional.of(cargo));
         var candidate = Itinerary.of(List.of(new Leg(SampleVoyages.CM001, from, to,
                 arrival.minusDays(2).atStartOfDay(), arrival.atStartOfDay())));
 

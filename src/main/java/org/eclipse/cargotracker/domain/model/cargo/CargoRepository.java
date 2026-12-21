@@ -1,13 +1,11 @@
 package org.eclipse.cargotracker.domain.model.cargo;
 
-import jakarta.annotation.Nullable;
-
 import java.util.List;
+import java.util.Optional;
 
 public interface CargoRepository {
 
-   @Nullable
-   Cargo find(TrackingId trackingId);
+    Optional<Cargo> find(TrackingId trackingId);
 
     List<Cargo> findAll();
 

@@ -366,8 +366,8 @@ public class CargoLifecycleScenarioIT {
             Cargo cargo = findCargo();
             RouteSpecification fromTokyo =
                     RouteSpecification.of(
-                            locationRepository.find(SampleLocations.TOKYO.getUnLocode()),
-                            locationRepository.find(SampleLocations.STOCKHOLM.getUnLocode()),
+                            locationRepository.find(SampleLocations.TOKYO.getUnLocode()).orElseThrow(),
+                            locationRepository.find(SampleLocations.STOCKHOLM.getUnLocode()).orElseThrow(),
                             arrivalDeadline);
             cargo.specifyNewRoute(fromTokyo);
 
@@ -628,10 +628,8 @@ public class CargoLifecycleScenarioIT {
     }
 
     private Cargo findCargo() {
-        var cargo = cargoRepository.find(trackingId);
-        if (cargo == null) {
-            throw new IllegalStateException("Cargo not found for tracking ID: " + trackingId);
-        }
+        var cargo = cargoRepository.find(trackingId)
+                .orElseThrow(() -> new IllegalStateException("Cargo not found for tracking ID: " + trackingId));
         LOGGER.log(Level.INFO, "cargo itinerary: {0}", cargo.getItinerary());
         LOGGER.log(Level.INFO, "cargo delivery: {0}", cargo.getDelivery());
 
@@ -659,11 +657,11 @@ public class CargoLifecycleScenarioIT {
                                 Arrays.asList(
                                         new Leg(
                                                 voyageRepository.find(
-                                                        SampleVoyages.v100.getVoyageNumber()),
+                                                        SampleVoyages.v100.getVoyageNumber()).orElseThrow(),
                                                 locationRepository.find(
-                                                        SampleLocations.HONGKONG.getUnLocode()),
+                                                        SampleLocations.HONGKONG.getUnLocode()).orElseThrow(),
                                                 locationRepository.find(
-                                                        SampleLocations.NEWYORK.getUnLocode()),
+                                                        SampleLocations.NEWYORK.getUnLocode()).orElseThrow(),
                                                 LocalDateTime.now()
                                                         .minusYears(1)
                                                         .plusMonths(3)
@@ -674,11 +672,11 @@ public class CargoLifecycleScenarioIT {
                                                         .plusDays(9)),
                                         new Leg(
                                                 voyageRepository.find(
-                                                        SampleVoyages.v200.getVoyageNumber()),
+                                                        SampleVoyages.v200.getVoyageNumber()).orElseThrow(),
                                                 locationRepository.find(
-                                                        SampleLocations.NEWYORK.getUnLocode()),
+                                                        SampleLocations.NEWYORK.getUnLocode()).orElseThrow(),
                                                 locationRepository.find(
-                                                        SampleLocations.CHICAGO.getUnLocode()),
+                                                        SampleLocations.CHICAGO.getUnLocode()).orElseThrow(),
                                                 LocalDateTime.now()
                                                         .minusYears(1)
                                                         .plusMonths(3)
@@ -689,11 +687,11 @@ public class CargoLifecycleScenarioIT {
                                                         .plusDays(14)),
                                         new Leg(
                                                 voyageRepository.find(
-                                                        SampleVoyages.v200.getVoyageNumber()),
+                                                        SampleVoyages.v200.getVoyageNumber()).orElseThrow(),
                                                 locationRepository.find(
-                                                        SampleLocations.CHICAGO.getUnLocode()),
+                                                        SampleLocations.CHICAGO.getUnLocode()).orElseThrow(),
                                                 locationRepository.find(
-                                                        SampleLocations.STOCKHOLM.getUnLocode()),
+                                                        SampleLocations.STOCKHOLM.getUnLocode()).orElseThrow(),
                                                 LocalDateTime.now()
                                                         .minusYears(1)
                                                         .plusMonths(3)
@@ -710,11 +708,11 @@ public class CargoLifecycleScenarioIT {
                                 Arrays.asList(
                                         new Leg(
                                                 voyageRepository.find(
-                                                        SampleVoyages.v300.getVoyageNumber()),
+                                                        SampleVoyages.v300.getVoyageNumber()).orElseThrow(),
                                                 locationRepository.find(
-                                                        SampleLocations.TOKYO.getUnLocode()),
+                                                        SampleLocations.TOKYO.getUnLocode()).orElseThrow(),
                                                 locationRepository.find(
-                                                        SampleLocations.HAMBURG.getUnLocode()),
+                                                        SampleLocations.HAMBURG.getUnLocode()).orElseThrow(),
                                                 LocalDateTime.now()
                                                         .minusYears(1)
                                                         .plusMonths(3)
@@ -725,11 +723,11 @@ public class CargoLifecycleScenarioIT {
                                                         .plusDays(12)),
                                         new Leg(
                                                 voyageRepository.find(
-                                                        SampleVoyages.v400.getVoyageNumber()),
+                                                        SampleVoyages.v400.getVoyageNumber()).orElseThrow(),
                                                 locationRepository.find(
-                                                        SampleLocations.HAMBURG.getUnLocode()),
+                                                        SampleLocations.HAMBURG.getUnLocode()).orElseThrow(),
                                                 locationRepository.find(
-                                                        SampleLocations.STOCKHOLM.getUnLocode()),
+                                                        SampleLocations.STOCKHOLM.getUnLocode()).orElseThrow(),
                                                 LocalDateTime.now()
                                                         .minusYears(1)
                                                         .plusMonths(3)

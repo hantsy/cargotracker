@@ -136,7 +136,7 @@ public class CargoRepositoryIT {
     @Test
     @Order(3)
     public void testFindByCargoIdUnknownId() {
-        assertThat(cargoRepository.find(new TrackingId("UNKNOWN"))).isNull();
+        assertThat(cargoRepository.find(new TrackingId("UNKNOWN"))).isEmpty();
     }
 
     @Test
@@ -145,7 +145,7 @@ public class CargoRepositoryIT {
         final TrackingId trackingId = new TrackingId("ABC123");
 
         tx.runInTx(() -> {
-            final Cargo cargo = cargoRepository.find(trackingId);
+            final Cargo cargo = cargoRepository.find(trackingId).orElseThrow();
             assertThat(cargo.getOrigin()).isEqualTo(SampleLocations.HONGKONG);
             assertThat(cargo.getRouteSpecification().origin()).isEqualTo(SampleLocations.HONGKONG);
             assertThat(cargo.getRouteSpecification().destination()).isEqualTo(SampleLocations.HELSINKI);
@@ -231,8 +231,8 @@ public class CargoRepositoryIT {
         Location helsinki = SampleLocations.HELSINKI;
 
         tx.runInTx(() -> {
-            Location origin = locationRepository.find(dallas.getUnLocode());
-            Location destination = locationRepository.find(helsinki.getUnLocode());
+            Location origin = locationRepository.find(dallas.getUnLocode()).orElseThrow();
+            Location destination = locationRepository.find(helsinki.getUnLocode()).orElseThrow();
 
             Cargo cargo = new Cargo(trackingId, RouteSpecification.of(origin, destination, LocalDate.now()));
             cargoRepository.store(cargo);
@@ -240,9 +240,9 @@ public class CargoRepositoryIT {
                     new Itinerary(
                             List.of(
                                     new Leg(
-                                            voyageRepository.find(voyageNumber),
-                                            locationRepository.find(dallas.getUnLocode()),
-                                            locationRepository.find(helsinki.getUnLocode()),
+                                            voyageRepository.find(voyageNumber).orElseThrow(),
+                                            origin,
+                                            destination,
                                             LocalDateTime.now(),
                                             LocalDateTime.now()
                                     )
@@ -272,12 +272,11 @@ public class CargoRepositoryIT {
         var trackingId = new TrackingId("AAA");
 
         tx.runInTx(() -> {
-            Cargo cargo = cargoRepository.find(trackingId);
+            Cargo cargo = cargoRepository.find(trackingId).orElseThrow();
             LOGGER.log(Level.INFO, "retrieved cargo: {0}", cargo.toString(true));
-            assertThat(cargo).isNotNull();
 
-            Location origin = locationRepository.find(SampleLocations.NEWYORK.getUnLocode());
-            Location destination = locationRepository.find(SampleLocations.HELSINKI.getUnLocode());
+            Location origin = locationRepository.find(SampleLocations.NEWYORK.getUnLocode()).orElseThrow();
+            Location destination = locationRepository.find(SampleLocations.HELSINKI.getUnLocode()).orElseThrow();
 
             cargo.specifyNewRoute(RouteSpecification.of(origin, destination, LocalDate.now()));
 
@@ -311,22 +310,22 @@ public class CargoRepositoryIT {
         var trackingId = new TrackingId("AAA");
 
         tx.runInTx(() -> {
-            Cargo cargo = cargoRepository.find(trackingId);
+            Cargo cargo = cargoRepository.find(trackingId).orElseThrow();
             assertLegCount(trackingId, 1);
 
             Itinerary newItinerary = new Itinerary(
                     Arrays.asList(
                             new Leg(
                                     SampleVoyages.NEW_YORK_TO_DALLAS,
-                                    locationRepository.find(SampleLocations.NEWYORK.getUnLocode()),
-                                    locationRepository.find(SampleLocations.DALLAS.getUnLocode()),
+                                    locationRepository.find(SampleLocations.NEWYORK.getUnLocode()).orElseThrow(),
+                                    locationRepository.find(SampleLocations.DALLAS.getUnLocode()).orElseThrow(),
                                     LocalDateTime.now(),
                                     LocalDateTime.now()
                             ),
                             new Leg(
                                     SampleVoyages.DALLAS_TO_HELSINKI,
-                                    locationRepository.find(SampleLocations.DALLAS.getUnLocode()),
-                                    locationRepository.find(SampleLocations.HELSINKI.getUnLocode()),
+                                    locationRepository.find(SampleLocations.DALLAS.getUnLocode()).orElseThrow(),
+                                    locationRepository.find(SampleLocations.HELSINKI.getUnLocode()).orElseThrow(),
                                     LocalDateTime.now(),
                                     LocalDateTime.now()
                             )
@@ -357,7 +356,7 @@ public class CargoRepositoryIT {
         // LOGGER.log(Level.INFO, "leg count: {0}", (Long) count);
         // assertThat(((Long) count).intValue()).isEqualTo(expected);
 
-        var count = cargoRepository.find(trackingId).getItinerary().legs().size();
+        var count = cargoRepository.find(trackingId).orElseThrow().getItinerary().legs().size();
         LOGGER.log(Level.INFO, "leg count: {0}", count);
         assertThat(count).isEqualTo(expected);
     }

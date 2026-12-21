@@ -21,6 +21,7 @@ import org.junit.jupiter.api.Test;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -55,13 +56,13 @@ public class ExternalRoutingServiceTest {
                         SampleLocations.HONGKONG, SampleLocations.HELSINKI, LocalDate.now());
         Cargo cargo = new Cargo(trackingId, routeSpecification);
 
-        when(voyageRepository.find(any(VoyageNumber.class))).thenReturn(SampleVoyages.CM002);
+        when(voyageRepository.find(any(VoyageNumber.class))).thenReturn(Optional.of(SampleVoyages.CM002));
         when(locationRepository.find(SampleLocations.HONGKONG.getUnLocode()))
-                .thenReturn(SampleLocations.HONGKONG);
+                .thenReturn(Optional.of(SampleLocations.HONGKONG));
         when(locationRepository.find(SampleLocations.CHICAGO.getUnLocode()))
-                .thenReturn(SampleLocations.CHICAGO);
+                .thenReturn(Optional.of(SampleLocations.CHICAGO));
         when(locationRepository.find(SampleLocations.HELSINKI.getUnLocode()))
-                .thenReturn(SampleLocations.HELSINKI);
+                .thenReturn(Optional.of(SampleLocations.HELSINKI));
         when(graphTraversalResourceClient.findShortestPath(anyString(), anyString()))
                 .thenReturn(
                         List.of(

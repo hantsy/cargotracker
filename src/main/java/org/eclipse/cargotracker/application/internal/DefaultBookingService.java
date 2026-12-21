@@ -15,7 +15,6 @@ import org.eclipse.cargotracker.domain.model.location.UnLocode;
 import org.eclipse.cargotracker.domain.service.RoutingService;
 
 import java.time.LocalDate;
-import java.util.Collections;
 import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -48,8 +47,8 @@ public class DefaultBookingService implements BookingService {
     public TrackingId bookNewCargo(
             UnLocode originUnLocode, UnLocode destinationUnLocode, LocalDate arrivalDeadline) {
         TrackingId trackingId = cargoRepository.nextTrackingId();
-        Location origin = locationRepository.find(originUnLocode);
-        Location destination = locationRepository.find(destinationUnLocode);
+        Location origin = requireLocation(originUnLocode);
+        Location destination = requireLocation(destinationUnLocode);
         RouteSpecification routeSpecification = RouteSpecification.of(origin, destination, arrivalDeadline);
 
         Cargo cargo = new Cargo(trackingId, routeSpecification);
@@ -65,22 +64,21 @@ public class DefaultBookingService implements BookingService {
 
     @Override
     public List<Itinerary> requestPossibleRoutesForCargo(TrackingId trackingId) {
-        Cargo cargo = cargoRepository.find(trackingId);
-
-        if (cargo == null) {
-            return Collections.emptyList();
-        }
-
-        return routingService.fetchRoutesForSpecification(cargo.getRouteSpecification());
+        return cargoRepository.find(trackingId)
+                .map(Cargo::getRouteSpecification)
+                .map(routingService::fetchRoutesForSpecification)
+                .orElseGet(List::of);
     }
 
     @Override
     public boolean assignCargoToRoute(Itinerary itinerary, TrackingId trackingId) {
-        Cargo cargo = cargoRepository.find(trackingId);
-        if (cargo == null || !cargo.getRouteSpecification().isSatisfiedBy(itinerary)) {
+        var match = cargoRepository.find(trackingId)
+                .filter(cargo -> cargo.getRouteSpecification().isSatisfiedBy(itinerary));
+        if (match.isEmpty()) {
             return false;
         }
 
+        Cargo cargo = match.orElseThrow();
         cargo.assignToRoute(itinerary);
         cargoRepository.store(cargo);
 
@@ -90,8 +88,8 @@ public class DefaultBookingService implements BookingService {
 
     @Override
     public void changeDestination(TrackingId trackingId, UnLocode unLocode) {
-        Cargo cargo = cargoRepository.find(trackingId);
-        Location newDestination = locationRepository.find(unLocode);
+        Cargo cargo = requireCargo(trackingId);
+        Location newDestination = requireLocation(unLocode);
 
         RouteSpecification routeSpecification = RouteSpecification.of(
                 cargo.getOrigin(),
@@ -111,7 +109,7 @@ public class DefaultBookingService implements BookingService {
 
     @Override
     public void changeDeadline(TrackingId trackingId, LocalDate newDeadline) {
-        Cargo cargo = cargoRepository.find(trackingId);
+        Cargo cargo = requireCargo(trackingId);
 
         RouteSpecification routeSpecification = RouteSpecification.of(
                 cargo.getOrigin(),
@@ -126,5 +124,15 @@ public class DefaultBookingService implements BookingService {
                 Level.INFO,
                 "Changed deadline for cargo {0} to {1}",
                 new Object[]{trackingId, newDeadline});
+    }
+
+    private Cargo requireCargo(TrackingId trackingId) {
+        return cargoRepository.find(trackingId)
+                .orElseThrow(() -> new IllegalArgumentException("Unknown cargo: " + trackingId.id()));
+    }
+
+    private Location requireLocation(UnLocode code) {
+        return locationRepository.find(code)
+                .orElseThrow(() -> new IllegalArgumentException("Unknown location: " + code.unlocode()));
     }
 }

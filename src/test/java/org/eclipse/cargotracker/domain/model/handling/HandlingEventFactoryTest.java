@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -54,10 +55,10 @@ public class HandlingEventFactoryTest {
 
     @Test
     public void testAllWorks() {
-        when(cargoRepository.find(any(TrackingId.class))).thenReturn(cargo);
+        when(cargoRepository.find(any(TrackingId.class))).thenReturn(Optional.of(cargo));
         when(voyageRepository.find(any(VoyageNumber.class)))
-                .thenReturn(SampleVoyages.HELSINKI_TO_HONGKONG);
-        when(locationRepository.find(any(UnLocode.class))).thenReturn(SampleLocations.HELSINKI);
+                .thenReturn(Optional.of(SampleVoyages.HELSINKI_TO_HONGKONG));
+        when(locationRepository.find(any(UnLocode.class))).thenReturn(Optional.of(SampleLocations.HELSINKI));
 
         assertThatCode(() -> this.handlingEventFactory.createHandlingEvent(
                 LocalDateTime.now(),
@@ -77,8 +78,8 @@ public class HandlingEventFactoryTest {
 
     @Test
     public void testAllWorks_VoyageNumberIsNullButNotRequiredWhenCreatingHandlingEvent() {
-        when(cargoRepository.find(any(TrackingId.class))).thenReturn(cargo);
-        when(locationRepository.find(any(UnLocode.class))).thenReturn(SampleLocations.HONGKONG);
+        when(cargoRepository.find(any(TrackingId.class))).thenReturn(Optional.of(cargo));
+        when(locationRepository.find(any(UnLocode.class))).thenReturn(Optional.of(SampleLocations.HONGKONG));
 
         assertThatCode(() -> this.handlingEventFactory.createHandlingEvent(
                 LocalDateTime.now(),
@@ -98,10 +99,10 @@ public class HandlingEventFactoryTest {
 
     @Test
     public void testCargoIsUnknown() {
-        when(cargoRepository.find(any(TrackingId.class))).thenReturn(null);
+        when(cargoRepository.find(any(TrackingId.class))).thenReturn(Optional.empty());
         when(voyageRepository.find(any(VoyageNumber.class)))
-                .thenReturn(SampleVoyages.HELSINKI_TO_HONGKONG);
-        when(locationRepository.find(any(UnLocode.class))).thenReturn(SampleLocations.HELSINKI);
+                .thenReturn(Optional.of(SampleVoyages.HELSINKI_TO_HONGKONG));
+        when(locationRepository.find(any(UnLocode.class))).thenReturn(Optional.of(SampleLocations.HELSINKI));
 
         assertThatThrownBy(() -> this.handlingEventFactory.createHandlingEvent(
                 LocalDateTime.now(),
@@ -120,9 +121,9 @@ public class HandlingEventFactoryTest {
 
     @Test
     public void testVoyageIsUnknown() {
-        when(cargoRepository.find(any(TrackingId.class))).thenReturn(cargo);
-        when(voyageRepository.find(any(VoyageNumber.class))).thenReturn(null);
-        when(locationRepository.find(any(UnLocode.class))).thenReturn(SampleLocations.HELSINKI);
+        when(cargoRepository.find(any(TrackingId.class))).thenReturn(Optional.of(cargo));
+        when(voyageRepository.find(any(VoyageNumber.class))).thenReturn(Optional.empty());
+        when(locationRepository.find(any(UnLocode.class))).thenReturn(Optional.of(SampleLocations.HELSINKI));
 
         assertThatThrownBy(() -> this.handlingEventFactory.createHandlingEvent(
                 LocalDateTime.now(),
@@ -141,8 +142,8 @@ public class HandlingEventFactoryTest {
 
     @Test
     public void testVoyageNumberIsNullButRequiredWhenCreatingHandlingEvent() {
-        when(cargoRepository.find(any(TrackingId.class))).thenReturn(cargo);
-        when(locationRepository.find(any(UnLocode.class))).thenReturn(SampleLocations.HELSINKI);
+        when(cargoRepository.find(any(TrackingId.class))).thenReturn(Optional.of(cargo));
+        when(locationRepository.find(any(UnLocode.class))).thenReturn(Optional.of(SampleLocations.HELSINKI));
 
         assertThatThrownBy(() -> this.handlingEventFactory.createHandlingEvent(
                 LocalDateTime.now(),
@@ -161,10 +162,10 @@ public class HandlingEventFactoryTest {
 
     @Test
     public void testLocationIsUnknown() {
-        when(cargoRepository.find(any(TrackingId.class))).thenReturn(cargo);
+        when(cargoRepository.find(any(TrackingId.class))).thenReturn(Optional.of(cargo));
         when(voyageRepository.find(any(VoyageNumber.class)))
-                .thenReturn(SampleVoyages.HELSINKI_TO_HONGKONG);
-        when(locationRepository.find(any(UnLocode.class))).thenReturn(null);
+                .thenReturn(Optional.of(SampleVoyages.HELSINKI_TO_HONGKONG));
+        when(locationRepository.find(any(UnLocode.class))).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> this.handlingEventFactory.createHandlingEvent(
                 LocalDateTime.now(),

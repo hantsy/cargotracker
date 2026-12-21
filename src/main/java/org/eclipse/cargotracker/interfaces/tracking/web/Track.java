@@ -4,15 +4,12 @@ import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import jakarta.transaction.Transactional;
-import org.eclipse.cargotracker.domain.model.cargo.Cargo;
 import org.eclipse.cargotracker.domain.model.cargo.CargoRepository;
 import org.eclipse.cargotracker.domain.model.cargo.TrackingId;
-import org.eclipse.cargotracker.domain.model.handling.HandlingEvent;
 import org.eclipse.cargotracker.domain.model.handling.HandlingEventRepository;
 import org.omnifaces.util.Messages;
 
 import java.io.Serializable;
-import java.util.List;
 
 /**
  * Backing bean for tracking cargo. This interface sits immediately on top of the domain layer,
@@ -57,17 +54,14 @@ public class Track implements Serializable {
 
     @Transactional(Transactional.TxType.REQUIRED)
     public void onTrackById() {
-        Cargo cargo = cargoRepository.find(new TrackingId(trackingId));
-
-        if (cargo != null) {
-            List<HandlingEvent> handlingEvents =
-                    handlingEventRepository
-                            .lookupHandlingHistoryOfCargo(new TrackingId(trackingId))
-                            .getDistinctEventsByCompletionTime();
-            this.cargo = new CargoTrackingViewAdapter(cargo, handlingEvents);
-        } else {
+        TrackingId id = new TrackingId(trackingId);
+        cargo = cargoRepository.find(id)
+                .map(found -> new CargoTrackingViewAdapter(found,
+                        handlingEventRepository.lookupHandlingHistoryOfCargo(id)
+                                .getDistinctEventsByCompletionTime()))
+                .orElse(null);
+        if (cargo == null) {
             Messages.addFlashGlobalError("Cargo with tracking ID: {0} not found.", trackingId);
-            this.cargo = null;
         }
     }
 }

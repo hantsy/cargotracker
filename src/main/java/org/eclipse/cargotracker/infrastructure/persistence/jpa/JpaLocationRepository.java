@@ -10,6 +10,7 @@ import org.eclipse.cargotracker.domain.model.location.UnLocode;
 
 import java.io.Serializable;
 import java.util.List;
+import java.util.Optional;
 
 @ApplicationScoped
 @Transactional
@@ -29,11 +30,11 @@ public class JpaLocationRepository implements LocationRepository, Serializable {
     }
 
     @Override
-    public Location find(UnLocode unLocode) {
-        return entityManager
+    public Optional<Location> find(UnLocode unLocode) {
+        return Optional.ofNullable(entityManager
                 .createNamedQuery("Location.findByUnLocode", Location.class)
                 .setParameter("unLocode", unLocode)
-                .getSingleResultOrNull();
+                .getSingleResultOrNull());
     }
 
     @Override

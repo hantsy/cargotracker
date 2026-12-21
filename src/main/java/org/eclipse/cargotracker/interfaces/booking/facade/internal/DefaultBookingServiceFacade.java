@@ -8,7 +8,6 @@ import org.eclipse.cargotracker.domain.model.cargo.Cargo;
 import org.eclipse.cargotracker.domain.model.cargo.CargoRepository;
 import org.eclipse.cargotracker.domain.model.cargo.Itinerary;
 import org.eclipse.cargotracker.domain.model.cargo.TrackingId;
-import org.eclipse.cargotracker.domain.model.handling.HandlingEvent;
 import org.eclipse.cargotracker.domain.model.handling.HandlingEventRepository;
 import org.eclipse.cargotracker.domain.model.location.Location;
 import org.eclipse.cargotracker.domain.model.location.LocationRepository;
@@ -68,9 +67,9 @@ public class DefaultBookingServiceFacade implements BookingServiceFacade, Serial
 
     @Override
     public CargoRouteDto loadCargoForRouting(String trackingId) {
-        Cargo cargo = cargoRepository.find(new TrackingId(trackingId));
-        CargoRouteDtoAssembler assembler = new CargoRouteDtoAssembler();
-        return assembler.toDto(cargo);
+        return cargoRepository.find(new TrackingId(trackingId))
+                .map(new CargoRouteDtoAssembler()::toDto)
+                .orElseThrow(() -> new IllegalArgumentException("Unknown cargo: " + trackingId));
     }
 
     @Override
@@ -105,20 +104,11 @@ public class DefaultBookingServiceFacade implements BookingServiceFacade, Serial
     @Override
     public CargoStatusDto loadCargoForTracking(String trackingIdValue) {
         TrackingId trackingId = new TrackingId(trackingIdValue);
-        Cargo cargo = cargoRepository.find(trackingId);
-
-        if (cargo == null) {
-            return null;
-        }
-
-        CargoStatusDtoAssembler assembler = new CargoStatusDtoAssembler();
-
-        List<HandlingEvent> handlingEvents =
-                handlingEventRepository
-                        .lookupHandlingHistoryOfCargo(trackingId)
-                        .getDistinctEventsByCompletionTime();
-
-        return assembler.toDto(cargo, handlingEvents);
+        return cargoRepository.find(trackingId)
+                .map(cargo -> new CargoStatusDtoAssembler().toDto(cargo,
+                        handlingEventRepository.lookupHandlingHistoryOfCargo(trackingId)
+                                .getDistinctEventsByCompletionTime()))
+                .orElse(null);
     }
 
     @Override

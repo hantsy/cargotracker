@@ -10,6 +10,7 @@ import org.eclipse.cargotracker.domain.model.cargo.TrackingId;
 
 import java.io.Serializable;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @ApplicationScoped
@@ -30,11 +31,11 @@ public class JpaCargoRepository implements CargoRepository, Serializable {
     }
 
     @Override
-    public Cargo find(TrackingId trackingId) {
-        return entityManager
+    public Optional<Cargo> find(TrackingId trackingId) {
+        return Optional.ofNullable(entityManager
                 .createNamedQuery("Cargo.findByTrackingId", Cargo.class)
                 .setParameter("trackingId", trackingId)
-                .getSingleResultOrNull();
+                .getSingleResultOrNull());
     }
 
     @Override

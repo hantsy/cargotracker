@@ -10,15 +10,13 @@ import org.eclipse.cargotracker.domain.model.voyage.VoyageRepository;
 
 import java.io.Serializable;
 import java.util.List;
-import java.util.logging.Level;
-import java.util.logging.Logger;
+import java.util.Optional;
 
 @ApplicationScoped
 @Transactional
 public class JpaVoyageRepository implements VoyageRepository, Serializable {
 
     private static final long serialVersionUID = 1L;
-    private static final Logger LOGGER = Logger.getLogger(JpaVoyageRepository.class.getName());
 
     private EntityManager entityManager;
 
@@ -32,12 +30,11 @@ public class JpaVoyageRepository implements VoyageRepository, Serializable {
     }
 
     @Override
-    public Voyage find(VoyageNumber voyageNumber) {
-        LOGGER.log(Level.INFO, "Voyage.findByVoyageNumber: {0}", new Object[]{ voyageNumber});
-        return entityManager
+    public Optional<Voyage> find(VoyageNumber voyageNumber) {
+        return Optional.ofNullable(entityManager
                 .createNamedQuery("Voyage.findByVoyageNumber", Voyage.class)
                 .setParameter("voyageNumber", voyageNumber)
-                .getSingleResultOrNull();
+                .getSingleResultOrNull());
     }
 
     @Override
