@@ -9,6 +9,7 @@ import org.eclipse.cargotracker.domain.model.handling.HandlingEvent;
 import org.eclipse.cargotracker.domain.model.handling.HandlingHistory;
 import org.eclipse.cargotracker.domain.model.location.SampleLocations;
 import org.eclipse.cargotracker.domain.model.voyage.SampleVoyages;
+import org.eclipse.cargotracker.interfaces.booking.facade.dto.TrackingEventsDto;
 import org.eclipse.cargotracker.interfaces.booking.facade.internal.assembler.CargoStatusDtoAssembler;
 import org.junit.jupiter.api.Test;
 
@@ -69,6 +70,12 @@ public class CargoTrackingViewAdapterTest {
                 .extracting(CargoTrackingViewAdapter.HandlingEventViewAdapter::getDescription)
                 .containsExactly("Received in Hangzhou", "Loaded onto voyage CM001 in Hangzhou",
                         "Unloaded off voyage CM001 in Helsinki");
+
+        var status = new CargoStatusDtoAssembler().toDto(cargo, events);
+        assertThat(status.statusText()).isEqualTo(adapter.getStatusText());
+        assertThat(status.events()).extracting(TrackingEventsDto::description)
+                .containsExactlyElementsOf(adapter.getEvents().stream()
+                        .map(CargoTrackingViewAdapter.HandlingEventViewAdapter::getDescription).toList());
     }
 
     @Test
