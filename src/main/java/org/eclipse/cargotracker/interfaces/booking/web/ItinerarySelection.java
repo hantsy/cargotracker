@@ -3,6 +3,8 @@ package org.eclipse.cargotracker.interfaces.booking.web;
 import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
+import org.eclipse.cargotracker.application.CargoNotFoundException;
+import org.eclipse.cargotracker.application.InvalidItineraryException;
 import org.eclipse.cargotracker.interfaces.booking.facade.BookingServiceFacade;
 import org.eclipse.cargotracker.interfaces.booking.facade.dto.RouteCandidateDto;
 import org.omnifaces.util.Messages;
@@ -48,7 +50,11 @@ public class ItinerarySelection implements Serializable {
 
     public String assignItinerary(int routeIndex) {
         RouteCandidateDto route = routeCandidates.get(routeIndex);
-        if (!bookingServiceFacade.assignCargoToRoute(trackingId, route)) {
+        try {
+            bookingServiceFacade.assignCargoToRoute(trackingId, route);
+        } catch (CargoNotFoundException e) {
+            return CargoDetails.cargoNotFound(trackingId);
+        } catch (InvalidItineraryException e) {
             Messages.addGlobalWarn("This route is no longer valid. Review the updated options.");
             load();
             return null;

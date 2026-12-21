@@ -4,6 +4,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import org.eclipse.cargotracker.application.BookingService;
+import org.eclipse.cargotracker.application.CargoNotFoundException;
 import org.eclipse.cargotracker.domain.model.cargo.Cargo;
 import org.eclipse.cargotracker.domain.model.cargo.CargoRepository;
 import org.eclipse.cargotracker.domain.model.cargo.Itinerary;
@@ -69,16 +70,16 @@ public class DefaultBookingServiceFacade implements BookingServiceFacade, Serial
     public CargoRouteDto loadCargoForRouting(String trackingId) {
         return cargoRepository.find(new TrackingId(trackingId))
                 .map(new CargoRouteDtoAssembler()::toDto)
-                .orElseThrow(() -> new IllegalArgumentException("Unknown cargo: " + trackingId));
+                .orElseThrow(() -> new CargoNotFoundException(trackingId));
     }
 
     @Override
-    public boolean assignCargoToRoute(String trackingIdStr, RouteCandidateDto routeCandidateDTO) {
+    public void assignCargoToRoute(String trackingIdStr, RouteCandidateDto routeCandidateDTO) {
         Itinerary itinerary = new ItineraryCandidateDtoAssembler()
                 .fromDto(routeCandidateDTO, voyageRepository, locationRepository);
         TrackingId trackingId = new TrackingId(trackingIdStr);
 
-        return bookingService.assignCargoToRoute(itinerary, trackingId);
+        bookingService.assignCargoToRoute(itinerary, trackingId);
     }
 
     @Override

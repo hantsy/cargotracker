@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -36,8 +37,11 @@ class BookingServiceTest {
         when(repository.find(id)).thenReturn(Optional.empty());
 
         assertThat(service.requestPossibleRoutesForCargo(id)).isEmpty();
-        assertThat(service.assignCargoToRoute(Itinerary.EMPTY, id)).isFalse();
-        assertThatIllegalArgumentException().isThrownBy(() -> service.changeDeadline(id, LocalDate.now()))
+        assertThatExceptionOfType(CargoNotFoundException.class)
+                .isThrownBy(() -> service.assignCargoToRoute(Itinerary.EMPTY, id))
+                .withMessageContaining(id.id());
+        assertThatExceptionOfType(CargoNotFoundException.class)
+                .isThrownBy(() -> service.changeDeadline(id, LocalDate.now()))
                 .withMessageContaining(id.id());
         verifyNoInteractions(routing);
         verify(repository, never()).store(any());
@@ -73,12 +77,16 @@ class BookingServiceTest {
                 arrival.minusDays(2).atStartOfDay(), arrival.atStartOfDay())));
 
         cargo.specifyNewRoute(RouteSpecification.of(from, to, arrival.minusDays(1)));
-        assertThat(service.assignCargoToRoute(candidate, id)).isFalse();
+        var delivery = cargo.getDelivery();
+        assertThatExceptionOfType(InvalidItineraryException.class)
+                .isThrownBy(() -> service.assignCargoToRoute(candidate, id))
+                .withMessageContaining(id.id());
         assertThat(cargo.getItinerary()).isEqualTo(Itinerary.EMPTY);
+        assertThat(cargo.getDelivery()).isSameAs(delivery);
         verify(repository, never()).store(cargo);
 
         cargo.specifyNewRoute(RouteSpecification.of(from, to, arrival.plusDays(1)));
-        assertThat(service.assignCargoToRoute(candidate, id)).isTrue();
+        service.assignCargoToRoute(candidate, id);
         assertThat(cargo.getItinerary()).isEqualTo(candidate);
         verify(repository).store(cargo);
     }

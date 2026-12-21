@@ -4,6 +4,8 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import org.eclipse.cargotracker.application.BookingService;
+import org.eclipse.cargotracker.application.CargoNotFoundException;
+import org.eclipse.cargotracker.application.InvalidItineraryException;
 import org.eclipse.cargotracker.domain.model.cargo.Cargo;
 import org.eclipse.cargotracker.domain.model.cargo.CargoRepository;
 import org.eclipse.cargotracker.domain.model.cargo.Itinerary;
@@ -71,19 +73,16 @@ public class DefaultBookingService implements BookingService {
     }
 
     @Override
-    public boolean assignCargoToRoute(Itinerary itinerary, TrackingId trackingId) {
-        var match = cargoRepository.find(trackingId)
-                .filter(cargo -> cargo.getRouteSpecification().isSatisfiedBy(itinerary));
-        if (match.isEmpty()) {
-            return false;
+    public void assignCargoToRoute(Itinerary itinerary, TrackingId trackingId) {
+        Cargo cargo = requireCargo(trackingId);
+        if (!cargo.getRouteSpecification().isSatisfiedBy(itinerary)) {
+            throw new InvalidItineraryException(trackingId.id());
         }
 
-        Cargo cargo = match.orElseThrow();
         cargo.assignToRoute(itinerary);
         cargoRepository.store(cargo);
 
         LOGGER.log(Level.INFO, "Assigned cargo {0} to new route", trackingId);
-        return true;
     }
 
     @Override
@@ -128,7 +127,7 @@ public class DefaultBookingService implements BookingService {
 
     private Cargo requireCargo(TrackingId trackingId) {
         return cargoRepository.find(trackingId)
-                .orElseThrow(() -> new IllegalArgumentException("Unknown cargo: " + trackingId.id()));
+                .orElseThrow(() -> new CargoNotFoundException(trackingId.id()));
     }
 
     private Location requireLocation(UnLocode code) {
