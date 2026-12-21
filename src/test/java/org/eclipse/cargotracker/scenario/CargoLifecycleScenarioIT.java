@@ -16,6 +16,8 @@ import org.eclipse.cargotracker.application.internal.DefaultHandlingEventService
 import org.eclipse.cargotracker.domain.model.cargo.*;
 import org.eclipse.cargotracker.domain.model.handling.CannotCreateHandlingEventException;
 import org.eclipse.cargotracker.domain.model.handling.HandlingEvent;
+import org.eclipse.cargotracker.domain.model.handling.HandlingEventFactory;
+import org.eclipse.cargotracker.domain.model.handling.HandlingEventRepository;
 import org.eclipse.cargotracker.domain.model.location.Location;
 import org.eclipse.cargotracker.domain.model.location.LocationRepository;
 import org.eclipse.cargotracker.domain.model.location.SampleLocations;
@@ -61,16 +63,52 @@ public class CargoLifecycleScenarioIT {
     @Inject
     UserTransaction utx;
 
+    /**
+     * Repository implementations are part of the infrastructure layer, which in this test is
+     * stubbed out by in-memory replacements.
+     */
+    HandlingEventRepository handlingEventRepository;
+
     @Inject
     CargoRepository cargoRepository;
     @Inject
     LocationRepository locationRepository;
+    VoyageRepository voyageRepository;
 
+    /**
+     * This interface is part of the application layer, and defines a number of events that occur
+     * during aplication execution. It is used for message-driving and is implemented using JMS.
+     *
+     * <p>In this test it is stubbed with synchronous calls.
+     */
+    ApplicationEvents applicationEvents;
+
+    /**
+     * These three components all belong to the application layer, and map against use cases of the
+     * application. The "real" implementations are used in this lifecycle test, but wired with
+     * stubbed infrastructure.
+     */
     @Inject
     BookingService bookingService;
 
     @Inject
     HandlingEventService handlingEventService;
+    CargoInspectionService cargoInspectionService;
+
+    /**
+     * This factory is part of the handling aggregate and belongs to the domain layer. Similar to
+     * the application layer components, the "real" implementation is used here too, wired with
+     * stubbed infrastructure.
+     */
+    HandlingEventFactory handlingEventFactory;
+
+    /**
+     * This is a domain service interface, whose implementation is part of the infrastructure layer
+     * (remote call to external system).
+     *
+     * <p>It is stubbed in this test.
+     */
+    RoutingService routingService;
 
     @PersistenceContext
     private EntityManager entityManager;
@@ -636,9 +674,71 @@ public class CargoLifecycleScenarioIT {
         }
         LOGGER.log(Level.INFO, "cargo itinerary: {0}", cargo.getItinerary());
         LOGGER.log(Level.INFO, "cargo delivery: {0}", cargo.getDelivery());
+        // this.entityManager.refresh(cargo);
 
         return cargo;
+        //        var cargo = entityManager.createNamedQuery("Cargo.findByTrackingId", Cargo.class)
+        //                .setParameter("trackingId", trackingId).getSingleResult();
+        //        LOGGER.log(Level.INFO, "cargo itinerary: {0}", cargo.getItinerary());
+        //        LOGGER.log(Level.INFO, "cargo delivery: {0}", cargo.getDelivery());
+        //        return cargo;
     }
+
+    //    @Before
+    //    public void setUp() throws Exception {
+
+    /// /        routingService = routeSpecification -> {
+    //            if (routeSpecification.getOrigin().equals(SampleLocations.HONGKONG)) {
+    //                // Hongkong - NYC - Chicago - SampleLocations.STOCKHOLM, initial routing
+    //                return Arrays.asList(new Itinerary(Arrays.asList(
+    //                        new Leg(SampleVoyages.v100, SampleLocations.HONGKONG,
+    // SampleLocations.NEWYORK,
+    //                                DateUtil.toDateTime("2014-03-03", "00:00"),
+    // DateUtil.toDateTime("2014-03-09", "00:00")),
+    //                        new Leg(SampleVoyages.v200, SampleLocations.NEWYORK,
+    // SampleLocations.CHICAGO,
+    //                                DateUtil.toDateTime("2014-03-10", "00:00"),
+    // DateUtil.toDateTime("2014-03-14", "00:00")),
+    //                        new Leg(SampleVoyages.v200, SampleLocations.CHICAGO,
+    // SampleLocations.STOCKHOLM,
+    //                                DateUtil.toDateTime("2014-03-07", "00:00"),
+    // DateUtil.toDateTime("2014-03-11", "00:00")))));
+    //            } else {
+    //                // Tokyo - Hamburg - SampleLocations.STOCKHOLM, rerouting misdirected cargo
+    // from
+    //                // Tokyo
+    //                return Arrays.asList(new Itinerary(Arrays.asList(
+    //                        new Leg(SampleVoyages.v300, SampleLocations.TOKYO,
+    // SampleLocations.HAMBURG,
+    //                                DateUtil.toDateTime("2014-03-08", "00:00"),
+    // DateUtil.toDateTime("2014-03-12", "00:00")),
+    //                        new Leg(SampleVoyages.v400, SampleLocations.HAMBURG,
+    // SampleLocations.STOCKHOLM,
+    //                                DateUtil.toDateTime("2014-03-14", "00:00"),
+    // DateUtil.toDateTime("2014-03-15", "00:00")))));
+    //            }
+    //        };
+
+    //        applicationEvents = new SynchronousApplicationEventsStub();
+    // In-memory implementations of the repositories
+    //        handlingEventRepository = new HandlingEventRepositoryInMem();
+    //        cargoRepository = new CargoRepositoryInMem();
+    //        locationRepository = new LocationRepositoryInMem();
+    //        voyageRepository = new VoyageRepositoryInMem();
+    // Actual factories and application services, wired with stubbed or in-memory
+    // infrastructure
+    //        handlingEventFactory = new HandlingEventFactory(cargoRepository, voyageRepository,
+    // locationRepository);
+    //        cargoInspectionService = new CargoInspectionServiceImpl(applicationEvents,
+    // cargoRepository, handlingEventRepository);
+    //        handlingEventService = new DefaultHandlingEventService(handlingEventRepository,
+    // applicationEvents, handlingEventFactory);
+    //        bookingService = new BookingServiceImpl(cargoRepository, locationRepository,
+    // routingService);
+    // Circular dependency when doing synchrounous calls
+    //        ((SynchronousApplicationEventsStub)
+    // applicationEvents).setCargoInspectionService(cargoInspectionService);
+    //    }
 
     @ApplicationScoped
     public static class RoutingServiceStub implements RoutingService {
