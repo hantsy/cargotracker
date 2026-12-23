@@ -77,7 +77,7 @@
          Omit jndiName so Liberty serves it as java:comp/DefaultDataSource. -->
     <dataSource id="DefaultDataSource">
         <jdbcDriver libraryRef="derbyJDBCLib"/>
-        <properties.derby.embedded databaseName="ExampleDb" createDatabase="create"/>
+        <properties.derby.embedded databaseName="EJBTimerDB" createDatabase="create"/>
     </dataSource>
 
 </server>
