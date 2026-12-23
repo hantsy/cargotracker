@@ -88,7 +88,7 @@ public class Deployments {
                 .addClass(JpaVoyageRepository.class)
                 .addClass(JpaHandlingEventRepository.class)
                 .addClass(JpaLocationRepository.class)
-                // OpenLiberty injects @PersistenceContext into an Arquillian test only when the
+                // OpenLiberty injects the EntityManager into an Arquillian test only when the
                 // archive is a CDI bean archive. An empty beans.xml plus
                 // cdi emptyBeansXmlCDI3Compatibility restores that discovery mode.
                 .addAsWebInfResource(EmptyAsset.INSTANCE, "beans.xml");
