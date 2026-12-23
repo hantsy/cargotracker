@@ -48,6 +48,7 @@ import org.eclipse.pathfinder.api.GraphTraversalService;
 import org.eclipse.pathfinder.api.TransitEdge;
 import org.eclipse.pathfinder.api.TransitPath;
 import org.eclipse.pathfinder.internal.GraphDao;
+import org.jboss.shrinkwrap.api.asset.EmptyAsset;
 import org.jboss.shrinkwrap.api.spec.WebArchive;
 import org.jboss.shrinkwrap.resolver.api.maven.Maven;
 
@@ -86,7 +87,11 @@ public class Deployments {
                 .addClass(JpaCargoRepository.class)
                 .addClass(JpaVoyageRepository.class)
                 .addClass(JpaHandlingEventRepository.class)
-                .addClass(JpaLocationRepository.class);
+                .addClass(JpaLocationRepository.class)
+                // OpenLiberty injects @PersistenceContext into an Arquillian test only when the
+                // archive is a CDI bean archive. An empty beans.xml plus
+                // cdi emptyBeansXmlCDI3Compatibility restores that discovery mode.
+                .addAsWebInfResource(EmptyAsset.INSTANCE, "beans.xml");
     }
 
     public static void addApplicationBase(WebArchive war) {

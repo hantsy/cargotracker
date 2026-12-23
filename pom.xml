@@ -82,6 +82,12 @@
         <!-- aligned to Wildfly version. -->
         <resteasy.version>7.0.6.Final</resteasy.version>
 
+        <!-- OpenLiberty server. Jakarta EE 11 support starts with the 26.0.0.4 beta. -->
+        <liberty.runtime.version>26.0.0.12-beta</liberty.runtime.version>
+        <liberty.runtime.groupId>io.openliberty.beta</liberty.runtime.groupId>
+        <liberty-maven-plugin.version>3.12.5</liberty-maven-plugin.version>
+        <arquillian-liberty-jakarta.version>3.0.0</arquillian-liberty-jakarta.version>
+
         <!-- Application properties -->
         <webapp.graphTraversalUrl>
             http://localhost:8080/cargo-tracker/rest/graph-traversal/shortest-path
@@ -516,6 +522,59 @@
             </build>
         </profile>
         <profile>
+            <id>openliberty</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-resources-plugin</artifactId>
+                        <version>${maven-resources-plugin.version}</version>
+                        <executions>
+                            <execution>
+                                <id>liberty-persistence</id>
+                                <phase>process-classes</phase>
+                                <goals>
+                                    <goal>copy-resources</goal>
+                                </goals>
+                                <configuration>
+                                    <outputDirectory>${project.build.outputDirectory}/META-INF</outputDirectory>
+                                    <resources>
+                                        <resource>
+                                            <directory>src/main/liberty/config</directory>
+                                            <includes>
+                                                <include>persistence.xml</include>
+                                            </includes>
+                                        </resource>
+                                    </resources>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>io.openliberty.tools</groupId>
+                        <artifactId>liberty-maven-plugin</artifactId>
+                        <version>${liberty-maven-plugin.version}</version>
+                        <configuration>
+                            <runtimeArtifact>
+                                <groupId>${liberty.runtime.groupId}</groupId>
+                                <artifactId>openliberty-runtime</artifactId>
+                                <version>${liberty.runtime.version}</version>
+                                <type>zip</type>
+                            </runtimeArtifact>
+                            <!-- liberty:run reinstalls the runtime, so copy the driver after that install.
+                                 The default copy location is the server lib/global directory. -->
+                            <copyDependencies>
+                                <dependency>
+                                    <groupId>org.postgresql</groupId>
+                                    <artifactId>postgresql</artifactId>
+                                </dependency>
+                            </copyDependencies>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+        <profile>
             <id>unit-test</id>
             <properties>
                 <skip.unit.tests>false</skip.unit.tests>
@@ -723,6 +782,194 @@
                                 <arquillian.launch>wildfly-managed</arquillian.launch>
                                 <serverConfig>standalone-full.xml</serverConfig>
                                 <!--<java.util.logging.manager>org.jboss.logmanager.LogManager</java.util.logging.manager>-->
+                            </systemPropertyVariables>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+        <profile>
+            <!-- Run with: mvn clean verify -Parq-liberty-managed -->
+            <id>arq-liberty-managed</id>
+            <properties>
+                <skip.unit.tests>true</skip.unit.tests>
+                <skip.integration.tests>false</skip.integration.tests>
+            </properties>
+            <dependencies>
+                <dependency>
+                    <groupId>io.openliberty.arquillian</groupId>
+                    <artifactId>arquillian-liberty-managed-jakarta</artifactId>
+                    <version>${arquillian-liberty-jakarta.version}</version>
+                    <scope>test</scope>
+                    <exclusions>
+                        <!-- The adapter pulls in the CDI 3.0 API, which shadows the CDI 4.1 API
+                             coming from jakarta.jakartaee-api and hides @Observes Startup. -->
+                        <exclusion>
+                            <groupId>jakarta.enterprise</groupId>
+                            <artifactId>jakarta.enterprise.cdi-api</artifactId>
+                        </exclusion>
+                    </exclusions>
+                </dependency>
+                <dependency>
+                    <groupId>org.glassfish.tyrus.bundles</groupId>
+                    <artifactId>tyrus-standalone-client</artifactId>
+                    <version>${tyrus.version}</version>
+                    <scope>test</scope>
+                </dependency>
+                <!-- OpenLiberty uses RESTEasy. The Jersey client is used by the Arquillian tests. -->
+                <dependency>
+                    <groupId>org.glassfish.jersey.media</groupId>
+                    <artifactId>jersey-media-json-binding</artifactId>
+                    <version>${jersey.version}</version>
+                    <scope>test</scope>
+                </dependency>
+                <dependency>
+                    <groupId>org.glassfish.jersey.media</groupId>
+                    <artifactId>jersey-media-sse</artifactId>
+                    <version>${jersey.version}</version>
+                    <scope>test</scope>
+                </dependency>
+                <dependency>
+                    <groupId>org.glassfish.jersey.inject</groupId>
+                    <artifactId>jersey-hk2</artifactId>
+                    <version>${jersey.version}</version>
+                    <scope>test</scope>
+                </dependency>
+                <dependency>
+                    <groupId>org.glassfish.jersey.core</groupId>
+                    <artifactId>jersey-client</artifactId>
+                    <version>${jersey.version}</version>
+                    <scope>test</scope>
+                </dependency>
+            </dependencies>
+            <build>
+                <testResources>
+                    <testResource>
+                        <directory>src/test/resources</directory>
+                    </testResource>
+                    <testResource>
+                        <directory>src/test/arq-liberty-managed</directory>
+                        <excludes>
+                            <exclude>server.xml</exclude>
+                            <exclude>test-persistence.xml</exclude>
+                            <exclude>persistence.xml</exclude>
+                        </excludes>
+                    </testResource>
+                    <testResource>
+                        <directory>src/test/arq-liberty-managed</directory>
+                        <includes>
+                            <include>server.xml</include>
+                        </includes>
+                        <targetPath>${project.build.directory}/wlp/usr/servers/defaultServer</targetPath>
+                    </testResource>
+                </testResources>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-resources-plugin</artifactId>
+                        <version>${maven-resources-plugin.version}</version>
+                        <executions>
+                            <execution>
+                                <id>liberty-test-persistence</id>
+                                <phase>process-test-classes</phase>
+                                <goals>
+                                    <goal>copy-resources</goal>
+                                </goals>
+                                <configuration>
+                                    <outputDirectory>${project.build.testOutputDirectory}</outputDirectory>
+                                    <resources>
+                                        <resource>
+                                            <directory>src/test/arq-liberty-managed</directory>
+                                            <includes>
+                                                <include>test-persistence.xml</include>
+                                            </includes>
+                                        </resource>
+                                    </resources>
+                                </configuration>
+                            </execution>
+                            <execution>
+                                <id>liberty-booking-persistence</id>
+                                <phase>process-test-classes</phase>
+                                <goals>
+                                    <goal>copy-resources</goal>
+                                </goals>
+                                <configuration>
+                                    <outputDirectory>${project.build.testOutputDirectory}/META-INF</outputDirectory>
+                                    <resources>
+                                        <resource>
+                                            <directory>src/test/arq-liberty-managed</directory>
+                                            <includes>
+                                                <include>persistence.xml</include>
+                                            </includes>
+                                        </resource>
+                                    </resources>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-dependency-plugin</artifactId>
+                        <version>${maven-dependency-plugin.version}</version>
+                        <executions>
+                            <execution>
+                                <id>copy-postgresql</id>
+                                <phase>process-test-resources</phase>
+                                <goals>
+                                    <goal>copy</goal>
+                                </goals>
+                                <configuration>
+                                    <artifactItems>
+                                        <artifactItem>
+                                            <groupId>org.postgresql</groupId>
+                                            <artifactId>postgresql</artifactId>
+                                            <version>${postgresql.version}</version>
+                                            <type>jar</type>
+                                            <overWrite>false</overWrite>
+                                        </artifactItem>
+                                    </artifactItems>
+                                    <outputDirectory>${project.build.directory}/wlp/usr/servers/defaultServer/lib/global</outputDirectory>
+                                </configuration>
+                            </execution>
+                            <execution>
+                                <id>unpack</id>
+                                <phase>pre-integration-test</phase>
+                                <goals>
+                                    <goal>unpack</goal>
+                                </goals>
+                                <configuration>
+                                    <artifactItems>
+                                        <artifactItem>
+                                            <groupId>${liberty.runtime.groupId}</groupId>
+                                            <artifactId>openliberty-runtime</artifactId>
+                                            <version>${liberty.runtime.version}</version>
+                                            <type>zip</type>
+                                            <overWrite>false</overWrite>
+                                            <outputDirectory>${project.build.directory}</outputDirectory>
+                                        </artifactItem>
+                                        <artifactItem>
+                                            <groupId>io.openliberty.arquillian</groupId>
+                                            <artifactId>arquillian-liberty-support-jakarta</artifactId>
+                                            <version>${arquillian-liberty-jakarta.version}</version>
+                                            <type>zip</type>
+                                            <classifier>feature</classifier>
+                                            <overWrite>false</overWrite>
+                                            <outputDirectory>${project.build.directory}/wlp/usr</outputDirectory>
+                                        </artifactItem>
+                                    </artifactItems>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <artifactId>maven-failsafe-plugin</artifactId>
+                        <version>${maven-failsafe-plugin.version}</version>
+                        <configuration>
+                            <systemPropertyVariables>
+                                <arquillian.launch>liberty-managed</arquillian.launch>
+                                <java.util.logging.config.file>
+                                    ${project.build.testOutputDirectory}/logging.properties
+                                </java.util.logging.config.file>
                             </systemPropertyVariables>
                         </configuration>
                     </plugin>

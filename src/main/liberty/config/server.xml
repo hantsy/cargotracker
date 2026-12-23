@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<server description="Cargo Tracker service">
+
+    <featureManager>
+        <feature>jakartaee-11.0</feature>
+    </featureManager>
+
+    <httpEndpoint host="*" httpPort="8080" httpsPort="8443" id="defaultHttpEndpoint"/>
+    <wasJmsEndpoint host="*" id="InboundJmsCommsEndpoint" wasJmsPort="7276" wasJmsSSLPort="9100"/>
+
+    <keyStore id="defaultKeyStore" password="password"/>
+    <ltpa keysPassword="password"/>
+
+    <authorization-roles id="com.ibm.ws.batch">
+        <security-role name="batchAdmin">
+            <special-subject type="EVERYONE"/>
+        </security-role>
+    </authorization-roles>
+
+    <connectionManager id="CargoCM" maxPoolSize="400" minPoolSize="1"/>
+
+    <messagingEngine id="defaultME">
+        <queue forceReliability="ReliablePersistent" id="CargoHandledQueue" maxQueueDepth="5000"/>
+        <queue forceReliability="ReliablePersistent" id="MisdirectedCargoQueue" maxQueueDepth="5000"/>
+        <queue forceReliability="ReliablePersistent" id="DeliveredCargoQueue" maxQueueDepth="5000"/>
+        <queue forceReliability="ReliablePersistent" id="HandlingEventRegistrationAttemptQueue" maxQueueDepth="5000"/>
+        <queue forceReliability="ReliablePersistent" id="RejectedRegistrationAttemptsQueue" maxQueueDepth="5000"/>
+    </messagingEngine>
+
+    <jmsQueueConnectionFactory connectionManagerRef="CargoCM" jndiName="java:app/jms/QueueConnectionFactory"/>
+
+    <jmsQueue id="CargoHandledQueue" jndiName="java:app/jms/CargoHandledQueue">
+        <properties.wasJms queueName="CargoHandledQueue"/>
+    </jmsQueue>
+    <jmsActivationSpec id="cargo-tracker/CargoHandledConsumer">
+        <properties.wasJms destinationLookup="java:app/jms/CargoHandledQueue" destinationRef="CargoHandledQueue"
+                           destinationType="jakarta.jms.Queue" maxConcurrency="200"/>
+    </jmsActivationSpec>
+
+    <jmsQueue id="MisdirectedCargoQueue" jndiName="java:app/jms/MisdirectedCargoQueue">
+        <properties.wasJms queueName="MisdirectedCargoQueue"/>
+    </jmsQueue>
+    <jmsActivationSpec id="cargo-tracker/MisdirectedCargoConsumer">
+        <properties.wasJms destinationLookup="java:app/jms/MisdirectedCargoQueue" destinationRef="MisdirectedCargoQueue"
+                           destinationType="jakarta.jms.Queue" maxConcurrency="200"/>
+    </jmsActivationSpec>
+
+    <jmsQueue id="DeliveredCargoQueue" jndiName="java:app/jms/DeliveredCargoQueue">
+        <properties.wasJms queueName="DeliveredCargoQueue"/>
+    </jmsQueue>
+    <jmsActivationSpec id="cargo-tracker/DeliveredCargoConsumer">
+        <properties.wasJms destinationLookup="java:app/jms/DeliveredCargoQueue" destinationRef="DeliveredCargoQueue"
+                           destinationType="jakarta.jms.Queue" maxConcurrency="200"/>
+    </jmsActivationSpec>
+
+    <jmsQueue id="HandlingEventRegistrationAttemptQueue" jndiName="java:app/jms/HandlingEventRegistrationAttemptQueue">
+        <properties.wasJms queueName="HandlingEventRegistrationAttemptQueue"/>
+    </jmsQueue>
+    <jmsActivationSpec id="cargo-tracker/HandlingEventRegistrationAttemptConsumer">
+        <properties.wasJms destinationLookup="java:app/jms/HandlingEventRegistrationAttemptQueue"
+                           destinationRef="HandlingEventRegistrationAttemptQueue"
+                           destinationType="jakarta.jms.Queue" maxConcurrency="200"/>
+    </jmsActivationSpec>
+
+    <jmsQueue id="RejectedRegistrationAttemptsQueue" jndiName="java:app/jms/RejectedRegistrationAttemptsQueue">
+        <properties.wasJms queueName="RejectedRegistrationAttemptsQueue"/>
+    </jmsQueue>
+    <jmsActivationSpec id="cargo-tracker/RejectedRegistrationAttemptsConsumer">
+        <properties.wasJms destinationLookup="java:app/jms/RejectedRegistrationAttemptsQueue"
+                           destinationRef="RejectedRegistrationAttemptsQueue"
+                           destinationType="jakarta.jms.Queue" maxConcurrency="200"/>
+    </jmsActivationSpec>
+
+    <!-- Server-level JNDI name used by the Liberty persistence descriptor.
+         The application also defines java:app/jdbc/CargoTrackerDatabase and loads
+         the PostgreSQL driver from this library. -->
+    <library id="postgresqlLib">
+        <fileset dir="${server.config.dir}/lib/global" includes="postgresql*.jar"/>
+    </library>
+
+    <dataSource id="DefaultDataSource" jndiName="jdbc/CargoTrackerDatabase">
+        <jdbcDriver libraryRef="postgresqlLib"/>
+        <properties.postgresql serverName="localhost" portNumber="5432" databaseName="cargotracker"
+                               user="user" password="password"/>
+    </dataSource>
+
+    <databaseStore id="EJBPersistentTimerStore"
+                   keyGenerationStrategy="SEQUENCE" tablePrefix="WLP2_"/>
+    <persistentExecutor enableTaskExecution="true" id="EJBPersistentTimerExecutor"
+                        ignore.minimum.for.test.use.only="true" initialPollDelay="-1"
+                        retryInterval="300s" retryLimit="-1" taskStoreRef="EJBPersistentTimerStore"/>
+
+    <ejbContainer>
+        <timerService persistentExecutorRef="EJBPersistentTimerExecutor"/>
+        <timerService missedPersistentTimerAction="ONCE"/>
+    </ejbContainer>
+
+    <webApplication contextRoot="cargo-tracker" location="cargo-tracker.war">
+        <classloader commonLibraryRef="postgresqlLib"/>
+        <application-bnd>
+            <security-role name="batchAdmin">
+                <special-subject type="EVERYONE"/>
+            </security-role>
+        </application-bnd>
+    </webApplication>
+
+    <applicationManager autoExpand="true"/>
+</server>

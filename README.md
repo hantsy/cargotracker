@@ -1,6 +1,6 @@
 # Eclipse Cargo Tracker – Applied Domain‑Driven Design Blueprints for Jakarta EE
 
-[![build](https://github.com/hantsy/cargotracker/actions/workflows/build.yml/badge.svg)](https://github.com/hantsy/cargotracker/actions/workflows/build.yml) [![arq-glassfish-managed](https://github.com/hantsy/cargotracker/actions/workflows/arq-glassfish-managed.yml/badge.svg)](https://github.com/hantsy/cargotracker/actions/workflows/arq-glassfish-managed.yml) [![arq-wildfly-managed](https://github.com/hantsy/cargotracker/actions/workflows/arq-wildfly-managed.yml/badge.svg)](https://github.com/hantsy/cargotracker/actions/workflows/arq-wildfly-managed.yml)
+[![build](https://github.com/hantsy/cargotracker/actions/workflows/build.yml/badge.svg)](https://github.com/hantsy/cargotracker/actions/workflows/build.yml) [![arq-glassfish-managed](https://github.com/hantsy/cargotracker/actions/workflows/arq-glassfish-managed.yml/badge.svg)](https://github.com/hantsy/cargotracker/actions/workflows/arq-glassfish-managed.yml) [![arq-wildfly-managed](https://github.com/hantsy/cargotracker/actions/workflows/arq-wildfly-managed.yml/badge.svg)](https://github.com/hantsy/cargotracker/actions/workflows/arq-wildfly-managed.yml) [![arq-liberty-managed](https://github.com/hantsy/cargotracker/actions/workflows/arq-liberty-managed.yml/badge.svg)](https://github.com/hantsy/cargotracker/actions/workflows/arq-liberty-managed.yml)
 
 [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=hantsy_cargotracker&metric=alert_status)](https://sonarcloud.io/dashboard?id=hantsy_cargotracker) [![Coverage](https://sonarcloud.io/api/project_badges/measure?project=hantsy_cargotracker&metric=coverage)](https://sonarcloud.io/dashboard?id=hantsy_cargotracker)
 
@@ -64,7 +64,8 @@ ported that sample to the Jakarta EE ecosystem using the following stacks:
 * Docker (for PostgreSQL)
 * Application server:
   * [GlassFish v8](https://github.com/eclipse-ee4j/glassfish) **or**
-  * [WildFly 40.0.0.Beta1+](https://www.wildfly.org/)
+  * [WildFly 40.0.0.Beta1+](https://www.wildfly.org/) **or**
+  * [Open Liberty](https://openliberty.io/) 26.0.0.4-beta or later
 
 ### Starting the database
 
@@ -92,6 +93,12 @@ mvn clean package cargo:run -Pglassfish
 mvn clean wildfly:run -Pwildfly
 ```
 
+#### Open Liberty
+
+```bash
+mvn clean package liberty:run -Popenliberty
+```
+
 Once deployment finishes, open your browser at <http://localhost:8080/cargo-tracker>.
 
 ## Testing
@@ -113,6 +120,12 @@ mvn clean verify -Parq-glassfish-managed
 
 ```bash
 mvn clean verify -Parq-wildfly-managed
+```
+
+### Execute tests against Open Liberty
+
+```bash
+mvn clean verify -Parq-liberty-managed
 ```
 
 > [!NOTE]
