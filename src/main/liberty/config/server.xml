@@ -73,7 +73,7 @@
 
     <!-- @DataSourceDefinition loads the PostgreSQL driver from this library. -->
     <library id="PostgresLib">
-        <fileset dir="${server.config.dir}/lib/global" includes="postgresql-*.jar"/>
+        <fileset dir="${shared.resource.dir}" includes="postgresql-*.jar"/>
     </library>
 
     <webApplication contextRoot="cargo-tracker" location="cargo-tracker.war">

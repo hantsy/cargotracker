@@ -537,8 +537,9 @@
                                 <type>zip</type>
                             </runtimeArtifact>
                             <!-- liberty:run reinstalls the runtime, so copy the driver after that install.
-                                 The default copy location is the server lib/global directory. -->
+                                 ${shared.resource.dir} is wlp/usr/shared/resources. -->
                             <copyDependencies>
+                                <location>${project.build.directory}/liberty/wlp/usr/shared/resources</location>
                                 <dependency>
                                     <groupId>org.postgresql</groupId>
                                     <artifactId>postgresql</artifactId>
