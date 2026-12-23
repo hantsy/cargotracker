@@ -67,4 +67,12 @@
         <fileset dir="${shared.resource.dir}" includes="postgresql-*.jar"/>
     </library>
 
+    <!-- Datasource Configuration -->
+    <!-- remove jndiName="" to serve java:comp/DefaultDataSource for Java EE 7 or above -->
+    <dataSource id="DefaultDataSource">
+        <jdbcDriver libraryRef="global"/>
+        <properties.postgresql serverName="localhost" portNumber="5432"
+                               databaseName="cargotracker" user="user" password="password"/>
+    </dataSource>
+
 </server>
