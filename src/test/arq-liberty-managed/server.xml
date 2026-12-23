@@ -61,11 +61,11 @@
         <properties.wasJms queueName="RejectedRegistrationAttemptsQueue"/>
     </jmsQueue>
 
-    <!-- Dropins deployments cannot reference a named library. Liberty loads the
-         @DataSourceDefinition driver from the shared library whose id is global.
-         The profile copies the PostgreSQL driver into ${shared.resource.dir}. -->
-    <library id="global">
-        <fileset dir="${shared.resource.dir}" includes="postgresql*.jar"/>
+    <!-- Arquillian deploys each test archive through server.xml and adds
+         classloader commonLibraryRef="PostgresLib". The profile copies the
+         PostgreSQL driver into ${server.config.dir}/lib/jdbc. -->
+    <library id="PostgresLib">
+        <fileset dir="${server.config.dir}/lib/jdbc" includes="postgresql-*.jar"/>
     </library>
 
 </server>

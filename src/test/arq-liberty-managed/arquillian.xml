@@ -19,6 +19,11 @@
             <property name="httpPort">8080</property>
             <property name="serverStartTimeout">300</property>
             <property name="appDeployTimeout">120</property>
+            <!-- xml deployment writes the application element, including the
+                 PostgresLib classloader, into server.xml. -->
+            <property name="deployType">xml</property>
+            <property name="sharedLib">PostgresLib</property>
+            <property name="javaVmArguments">-Dcom.ibm.ws.logging.console.log.level=ERROR</property>
         </configuration>
     </container>
 

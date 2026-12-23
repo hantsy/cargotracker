@@ -536,9 +536,9 @@
                                 <version>${liberty.runtime.version}</version>
                                 <type>zip</type>
                             </runtimeArtifact>
-                            <!-- liberty:run reinstalls the runtime, so copy the driver after that install.
-                                 The default copy location is the server lib/global directory. -->
+                            <!-- liberty:run reinstalls the runtime, so copy the driver after that install. -->
                             <copyDependencies>
+                                <location>lib/jdbc</location>
                                 <dependency>
                                     <groupId>org.postgresql</groupId>
                                     <artifactId>postgresql</artifactId>
@@ -865,8 +865,8 @@
                                 </configuration>
                             </execution>
                             <execution>
-                                <!-- After the runtime is unpacked, so the global library fileset
-                                     sees the driver in ${shared.resource.dir}. -->
+                                <!-- After the runtime is unpacked, so the PostgresLib fileset
+                                     sees the driver in ${server.config.dir}/lib/jdbc. -->
                                 <id>copy-postgresql</id>
                                 <phase>pre-integration-test</phase>
                                 <goals>
@@ -882,7 +882,7 @@
                                             <overWrite>true</overWrite>
                                         </artifactItem>
                                     </artifactItems>
-                                    <outputDirectory>${project.build.directory}/wlp/usr/shared/resources</outputDirectory>
+                                    <outputDirectory>${project.build.directory}/wlp/usr/servers/defaultServer/lib/jdbc</outputDirectory>
                                 </configuration>
                             </execution>
                         </executions>

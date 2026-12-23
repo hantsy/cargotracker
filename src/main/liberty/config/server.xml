@@ -72,12 +72,12 @@
     </jmsActivationSpec>
 
     <!-- @DataSourceDefinition loads the PostgreSQL driver from this library. -->
-    <library id="postgresqlLib">
-        <fileset dir="${server.config.dir}/lib/global" includes="postgresql*.jar"/>
+    <library id="PostgresLib">
+        <fileset dir="${server.config.dir}/lib/jdbc" includes="postgresql-*.jar"/>
     </library>
 
     <webApplication contextRoot="cargo-tracker" location="cargo-tracker.war">
-        <classloader commonLibraryRef="postgresqlLib"/>
+        <classloader commonLibraryRef="PostgresLib"/>
         <application-bnd>
             <security-role name="batchAdmin">
                 <special-subject type="EVERYONE"/>
