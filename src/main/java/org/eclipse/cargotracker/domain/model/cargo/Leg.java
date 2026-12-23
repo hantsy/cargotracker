@@ -15,12 +15,10 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.Objects;
-import java.util.logging.Logger;
 
 @Entity
 @Table(name = "legs")
 public class Leg implements Serializable {
-    private static final Logger LOGGER = Logger.getLogger(Leg.class.getName());
     private static final long serialVersionUID = 1L;
 
     @Id
@@ -125,9 +123,5 @@ public class Leg implements Serializable {
                 + ", unloadTime="
                 + unloadTime
                 + '}';
-    }
-
-    public boolean isNew() {
-        return this.id == null;
     }
 }

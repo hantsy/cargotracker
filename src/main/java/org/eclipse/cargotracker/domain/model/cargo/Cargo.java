@@ -105,7 +105,6 @@ public class Cargo implements Serializable {
         this.origin = routeSpecification.origin();
 
         this.delivery = DeliveryFactory.create(this.routeSpecification, this.itinerary, HandlingHistory.EMPTY);
-        this.itinerary = Itinerary.EMPTY;
     }
 
     public TrackingId getTrackingId() {
@@ -114,10 +113,6 @@ public class Cargo implements Serializable {
 
     public Location getOrigin() {
         return origin;
-    }
-
-    public void setOrigin(Location origin) {
-        this.origin = origin;
     }
 
     public RouteSpecification getRouteSpecification() {
@@ -174,7 +169,6 @@ public class Cargo implements Serializable {
      */
     public void deriveDeliveryProgress(HandlingHistory handlingHistory) {
         this.delivery = DeliveryFactory.create(getRouteSpecification(), getItinerary(), handlingHistory);
-        // LOGGER.log(Level.INFO, "deriveDeliveryProgress: {0}", this.delivery);
     }
 
     @Override
@@ -204,9 +198,5 @@ public class Cargo implements Serializable {
                 ", delivery=" + delivery +
                 '}'
                 : trackingId.id();
-    }
-
-    public boolean isNew() {
-        return this.id == null;
     }
 }

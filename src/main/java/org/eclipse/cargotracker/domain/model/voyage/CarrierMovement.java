@@ -22,8 +22,6 @@ import java.util.Objects;
 @Table(name = "carrier_movements")
 public class CarrierMovement implements Serializable {
 
-    // Null object pattern
-    public static final CarrierMovement NONE = new CarrierMovement(Location.UNKNOWN, Location.UNKNOWN, LocalDateTime.MIN, LocalDateTime.MIN);
     private static final long serialVersionUID = 1L;
 
     @Id
