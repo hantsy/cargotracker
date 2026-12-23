@@ -536,9 +536,9 @@
                                 <version>${liberty.runtime.version}</version>
                                 <type>zip</type>
                             </runtimeArtifact>
-                            <!-- liberty:run reinstalls the runtime, so copy the driver after that install. -->
+                            <!-- liberty:run reinstalls the runtime, so copy the driver after that install.
+                                 The default copy location is the server lib/global directory. -->
                             <copyDependencies>
-                                <location>lib/jdbc</location>
                                 <dependency>
                                     <groupId>org.postgresql</groupId>
                                     <artifactId>postgresql</artifactId>
@@ -866,7 +866,7 @@
                             </execution>
                             <execution>
                                 <!-- After the runtime is unpacked, so the PostgresLib fileset
-                                     sees the driver in ${server.config.dir}/lib/jdbc. -->
+                                     sees the driver in ${shared.resource.dir}. -->
                                 <id>copy-postgresql</id>
                                 <phase>pre-integration-test</phase>
                                 <goals>
@@ -882,7 +882,7 @@
                                             <overWrite>true</overWrite>
                                         </artifactItem>
                                     </artifactItems>
-                                    <outputDirectory>${project.build.directory}/wlp/usr/servers/defaultServer/lib/jdbc</outputDirectory>
+                                    <outputDirectory>${project.build.directory}/wlp/usr/shared/resources</outputDirectory>
                                 </configuration>
                             </execution>
                         </executions>

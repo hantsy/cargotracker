@@ -63,9 +63,9 @@
 
     <!-- Arquillian deploys each test archive through server.xml and adds
          classloader commonLibraryRef="PostgresLib". The profile copies the
-         PostgreSQL driver into ${server.config.dir}/lib/jdbc. -->
+         PostgreSQL driver into ${shared.resource.dir}. -->
     <library id="PostgresLib">
-        <fileset dir="${server.config.dir}/lib/jdbc" includes="postgresql-*.jar"/>
+        <fileset dir="${shared.resource.dir}" includes="postgresql-*.jar"/>
     </library>
 
 </server>
