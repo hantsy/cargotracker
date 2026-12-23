@@ -49,7 +49,6 @@ import static org.eclipse.cargotracker.Deployments.addDomainService;
 import static org.eclipse.cargotracker.Deployments.addExtraJars;
 import static org.eclipse.cargotracker.Deployments.addInfraBase;
 import static org.eclipse.cargotracker.Deployments.addInfraPersistence;
-import static org.eclipse.cargotracker.Deployments.persistenceDescriptor;
 
 /**
  * Application layer integration test covering a number of otherwise fairly trivial components that
@@ -114,7 +113,7 @@ public class BookingServiceIT {
                 .addClass(TxUtil.class)
 
                 // add persistence unit descriptor
-                .addAsResource(persistenceDescriptor("META-INF/persistence.xml"), "META-INF/persistence.xml")
+                .addAsResource("META-INF/persistence.xml", "META-INF/persistence.xml")
 
                 // add web xml
                 .addAsWebInfResource("test-web.xml", "web.xml")

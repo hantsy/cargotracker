@@ -157,7 +157,7 @@ public class CargoLifecycleScenarioIT {
                 .addClass(SampleVoyages.class);
 
         // add persistence unit descriptor
-        war.addAsResource(persistenceDescriptor(), "META-INF/persistence.xml");
+        war.addAsResource("test-persistence.xml", "META-INF/persistence.xml");
         war.addAsResource("test-jboss-logging.properties", "jboss-logging.properties");
         war.addAsWebInfResource(EmptyAsset.INSTANCE, "beans.xml");
         // add web xml

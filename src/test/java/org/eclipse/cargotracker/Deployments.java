@@ -94,21 +94,6 @@ public class Deployments {
                 .addAsWebInfResource(EmptyAsset.INSTANCE, "beans.xml");
     }
 
-    /**
-     * Persistence descriptor packaged by the Arquillian deployment. OpenLiberty needs the
-     * server-level datasource so schema generation can run while the application starts.
-     */
-    public static String persistenceDescriptor() {
-        return persistenceDescriptor("test-persistence.xml");
-    }
-
-    public static String persistenceDescriptor(String descriptor) {
-        if ("liberty-managed".equals(System.getProperty("arquillian.launch"))) {
-            return "liberty-persistence.xml";
-        }
-        return descriptor;
-    }
-
     public static void addApplicationBase(WebArchive war) {
         war.addClass(DateUtil.class);
     }

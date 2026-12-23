@@ -6,6 +6,7 @@ import jakarta.ejb.Singleton;
 import jakarta.ejb.Startup;
 import jakarta.ejb.Timeout;
 import jakarta.ejb.Timer;
+import jakarta.ejb.TimerConfig;
 import jakarta.ejb.TimerService;
 import jakarta.enterprise.event.Event;
 import jakarta.inject.Inject;
@@ -35,7 +36,10 @@ public class CargoInspectedStub {
     @PostConstruct
     public void initialize() {
         LOGGER.log(Level.INFO, "starting timer service...");
-        timerService.createTimer(TimeUnit.SECONDS.toMillis(20), "delayed 20 seconds to execute");
+        // A non-persistent timer does not need the server timer datasource.
+        timerService.createSingleActionTimer(
+                TimeUnit.SECONDS.toMillis(20),
+                new TimerConfig("delayed 20 seconds to execute", false));
     }
 
     @Timeout

@@ -526,31 +526,6 @@
             <build>
                 <plugins>
                     <plugin>
-                        <groupId>org.apache.maven.plugins</groupId>
-                        <artifactId>maven-resources-plugin</artifactId>
-                        <version>${maven-resources-plugin.version}</version>
-                        <executions>
-                            <execution>
-                                <id>liberty-persistence</id>
-                                <phase>process-classes</phase>
-                                <goals>
-                                    <goal>copy-resources</goal>
-                                </goals>
-                                <configuration>
-                                    <outputDirectory>${project.build.outputDirectory}/META-INF</outputDirectory>
-                                    <resources>
-                                        <resource>
-                                            <directory>src/main/liberty/config</directory>
-                                            <includes>
-                                                <include>persistence.xml</include>
-                                            </includes>
-                                        </resource>
-                                    </resources>
-                                </configuration>
-                            </execution>
-                        </executions>
-                    </plugin>
-                    <plugin>
                         <groupId>io.openliberty.tools</groupId>
                         <artifactId>liberty-maven-plugin</artifactId>
                         <version>${liberty-maven-plugin.version}</version>
@@ -849,9 +824,6 @@
                     </testResource>
                     <testResource>
                         <directory>src/test/arq-liberty-managed</directory>
-                        <excludes>
-                            <exclude>server.xml</exclude>
-                        </excludes>
                     </testResource>
                     <testResource>
                         <directory>src/test/arq-liberty-managed</directory>

@@ -71,29 +71,10 @@
                            destinationType="jakarta.jms.Queue" maxConcurrency="200"/>
     </jmsActivationSpec>
 
-    <!-- Server-level JNDI name used by the Liberty persistence descriptor.
-         The application also defines java:app/jdbc/CargoTrackerDatabase and loads
-         the PostgreSQL driver from this library. -->
+    <!-- @DataSourceDefinition loads the PostgreSQL driver from this library. -->
     <library id="postgresqlLib">
         <fileset dir="${server.config.dir}/lib/global" includes="postgresql*.jar"/>
     </library>
-
-    <dataSource id="DefaultDataSource" jndiName="jdbc/CargoTrackerDatabase">
-        <jdbcDriver libraryRef="postgresqlLib"/>
-        <properties.postgresql serverName="localhost" portNumber="5432" databaseName="cargotracker"
-                               user="user" password="password"/>
-    </dataSource>
-
-    <databaseStore id="EJBPersistentTimerStore"
-                   keyGenerationStrategy="SEQUENCE" tablePrefix="WLP2_"/>
-    <persistentExecutor enableTaskExecution="true" id="EJBPersistentTimerExecutor"
-                        ignore.minimum.for.test.use.only="true" initialPollDelay="-1"
-                        retryInterval="300s" retryLimit="-1" taskStoreRef="EJBPersistentTimerStore"/>
-
-    <ejbContainer>
-        <timerService persistentExecutorRef="EJBPersistentTimerExecutor"/>
-        <timerService missedPersistentTimerAction="ONCE"/>
-    </ejbContainer>
 
     <webApplication contextRoot="cargo-tracker" location="cargo-tracker.war">
         <classloader commonLibraryRef="postgresqlLib"/>

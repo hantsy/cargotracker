@@ -45,7 +45,6 @@ import static org.eclipse.cargotracker.Deployments.addDomainRepositories;
 import static org.eclipse.cargotracker.Deployments.addExtraJars;
 import static org.eclipse.cargotracker.Deployments.addInfraBase;
 import static org.eclipse.cargotracker.Deployments.addInfraPersistence;
-import static org.eclipse.cargotracker.Deployments.persistenceDescriptor;
 import static org.eclipse.cargotracker.domain.model.handling.HandlingEvent.Type.LOAD;
 
 @ArquillianTest
@@ -88,7 +87,7 @@ public class CargoRepositoryIT {
                 // add TxUtil
                 .addClass(TxUtil.class)
                 // add persistence unit descriptor
-                .addAsResource(persistenceDescriptor(), "META-INF/persistence.xml")
+                .addAsResource("test-persistence.xml", "META-INF/persistence.xml")
 
                 // add web xml
                 .addAsWebInfResource("test-web.xml", "web.xml")

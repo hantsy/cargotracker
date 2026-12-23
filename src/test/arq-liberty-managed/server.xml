@@ -13,7 +13,7 @@
 
     <cdi emptyBeansXmlCDI3Compatibility="true"/>
 
-    <httpEndpoint id="defaultHttpEndpoint" httpPort="9080" httpsPort="9443"/>
+    <httpEndpoint id="defaultHttpEndpoint" httpPort="8080" httpsPort="9443"/>
 
     <keyStore id="defaultKeyStore" password="password"/>
     <ltpa keysPassword="password"/>
@@ -59,26 +59,10 @@
         <properties.wasJms queueName="RejectedRegistrationAttemptsQueue"/>
     </jmsQueue>
 
-    <!-- Dropins deployments cannot reference a named library. A global library is visible to them. -->
+    <!-- Dropins deployments cannot reference a named library. A global library is visible to them
+         and lets @DataSourceDefinition load the PostgreSQL driver. -->
     <library id="postgresqlLib">
         <fileset dir="${server.config.dir}/lib/global" includes="postgresql*.jar"/>
     </library>
-
-    <dataSource id="DefaultDataSource" jndiName="jdbc/CargoTrackerDatabase">
-        <jdbcDriver libraryRef="postgresqlLib"/>
-        <properties.postgresql serverName="localhost" portNumber="5432" databaseName="cargotracker"
-                               user="user" password="password"/>
-    </dataSource>
-
-    <databaseStore id="EJBPersistentTimerStore"
-                   keyGenerationStrategy="SEQUENCE" tablePrefix="WLP2_"/>
-    <persistentExecutor enableTaskExecution="true" id="EJBPersistentTimerExecutor"
-                        ignore.minimum.for.test.use.only="true" initialPollDelay="-1"
-                        retryInterval="300s" retryLimit="-1" taskStoreRef="EJBPersistentTimerStore"/>
-
-    <ejbContainer>
-        <timerService persistentExecutorRef="EJBPersistentTimerExecutor"/>
-        <timerService missedPersistentTimerAction="ONCE"/>
-    </ejbContainer>
 
 </server>
