@@ -2,7 +2,6 @@ package org.eclipse.cargotracker.application;
 
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.PersistenceContext;
 import jakarta.transaction.UserTransaction;
 import org.eclipse.cargotracker.TxUtil;
 import org.eclipse.cargotracker.application.internal.DefaultBookingService;
@@ -73,7 +72,7 @@ public class BookingServiceIT {
     @Inject
     private BookingService bookingService;
 
-    @PersistenceContext
+    @Inject
     private EntityManager entityManager;
 
     private TxUtil txUtil;

@@ -2,7 +2,6 @@ package org.eclipse.cargotracker.infrastructure.persistence.jpa;
 
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.PersistenceContext;
 import jakarta.transaction.UserTransaction;
 import org.eclipse.cargotracker.TxUtil;
 import org.eclipse.cargotracker.application.util.SampleDataGenerator;
@@ -67,7 +66,7 @@ public class CargoRepositoryIT {
     @Inject
     private VoyageRepository voyageRepository;
 
-    @PersistenceContext
+    @Inject
     private EntityManager entityManager;
 
     @Deployment

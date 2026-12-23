@@ -3,7 +3,6 @@ package org.eclipse.cargotracker.scenario;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.PersistenceContext;
 import jakarta.transaction.UserTransaction;
 import org.eclipse.cargotracker.TxUtil;
 import org.eclipse.cargotracker.application.ApplicationEvents;
@@ -110,7 +109,7 @@ public class CargoLifecycleScenarioIT {
      */
     RoutingService routingService;
 
-    @PersistenceContext
+    @Inject
     private EntityManager entityManager;
 
     private TxUtil tx = null;
