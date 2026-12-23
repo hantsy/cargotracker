@@ -866,7 +866,7 @@
                                 </configuration>
                             </execution>
                             <execution>
-                                <!-- After the runtime is unpacked, so the PostgresLib fileset
+                                <!-- After the runtime is unpacked, so the global library
                                      sees the driver in ${shared.resource.dir}. -->
                                 <id>copy-postgresql</id>
                                 <phase>pre-integration-test</phase>

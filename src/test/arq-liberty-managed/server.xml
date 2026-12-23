@@ -61,10 +61,9 @@
         <properties.wasJms queueName="RejectedRegistrationAttemptsQueue"/>
     </jmsQueue>
 
-    <!-- Arquillian deploys each test archive through server.xml and adds
-         classloader commonLibraryRef="PostgresLib". The profile copies the
-         PostgreSQL driver into ${shared.resource.dir}. -->
-    <library id="PostgresLib">
+    <!-- @DataSourceDefinition loads the PostgreSQL driver from the global library.
+         The profile copies the driver into ${shared.resource.dir}. -->
+    <library id="global">
         <fileset dir="${shared.resource.dir}" includes="postgresql-*.jar"/>
     </library>
 
