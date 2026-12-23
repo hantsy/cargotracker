@@ -3,7 +3,6 @@ package org.eclipse.cargotracker.infrastructure.persistence.jpa;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.NoResultException;
 import jakarta.transaction.Transactional;
 import org.eclipse.cargotracker.domain.model.voyage.Voyage;
 import org.eclipse.cargotracker.domain.model.voyage.VoyageNumber;
@@ -35,20 +34,10 @@ public class JpaVoyageRepository implements VoyageRepository, Serializable {
     @Override
     public Voyage find(VoyageNumber voyageNumber) {
         LOGGER.log(Level.INFO, "Voyage.findByVoyageNumber: {0}", new Object[]{ voyageNumber});
-        Voyage voyage = null;
-        try {
-            voyage =
-                    entityManager
-                            .createNamedQuery("Voyage.findByVoyageNumber", Voyage.class)
-                            .setParameter("voyageNumber", voyageNumber)
-                            .getSingleResult();
-        } catch (NoResultException e) {
-            LOGGER.log(
-                    Level.WARNING,
-                    "Find called on non-existing voyageNumber: {0}.",
-                    e.getMessage());
-        }
-        return voyage;
+        return entityManager
+                .createNamedQuery("Voyage.findByVoyageNumber", Voyage.class)
+                .setParameter("voyageNumber", voyageNumber)
+                .getSingleResultOrNull();
     }
 
     @Override
