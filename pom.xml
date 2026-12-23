@@ -48,6 +48,7 @@
         <!-- Jakarta EE API 11.x -->
         <jakartaee-api.version>11.0.0</jakartaee-api.version>
         <postgresql.version>42.7.15</postgresql.version>
+        <derby.version>10.14.2.0</derby.version>
         <omnifaces.version>4.7.19</omnifaces.version>
 
         <!-- Arquillian BOM -->
@@ -523,6 +524,14 @@
         </profile>
         <profile>
             <id>openliberty</id>
+            <dependencies>
+                <dependency>
+                    <groupId>org.apache.derby</groupId>
+                    <artifactId>derby</artifactId>
+                    <version>${derby.version}</version>
+                    <scope>provided</scope>
+                </dependency>
+            </dependencies>
             <build>
                 <plugins>
                     <plugin>
@@ -543,6 +552,10 @@
                                 <dependency>
                                     <groupId>org.postgresql</groupId>
                                     <artifactId>postgresql</artifactId>
+                                </dependency>
+                                <dependency>
+                                    <groupId>org.apache.derby</groupId>
+                                    <artifactId>derby</artifactId>
                                 </dependency>
                             </copyDependencies>
                         </configuration>
@@ -792,6 +805,12 @@
                     <version>${tyrus.version}</version>
                     <scope>test</scope>
                 </dependency>
+                <dependency>
+                    <groupId>org.apache.derby</groupId>
+                    <artifactId>derby</artifactId>
+                    <version>${derby.version}</version>
+                    <scope>provided</scope>
+                </dependency>
                 <!-- OpenLiberty uses RESTEasy. The Jersey client is used by the Arquillian tests. -->
                 <dependency>
                     <groupId>org.glassfish.jersey.media</groupId>
@@ -866,8 +885,8 @@
                                 </configuration>
                             </execution>
                             <execution>
-                                <!-- After the runtime is unpacked, so the global library
-                                     sees the driver in ${shared.resource.dir}. -->
+                                <!-- After the runtime is unpacked, so the shared libraries
+                                     see the drivers in ${shared.resource.dir}. -->
                                 <id>copy-postgresql</id>
                                 <phase>pre-integration-test</phase>
                                 <goals>
@@ -879,6 +898,13 @@
                                             <groupId>org.postgresql</groupId>
                                             <artifactId>postgresql</artifactId>
                                             <version>${postgresql.version}</version>
+                                            <type>jar</type>
+                                            <overWrite>true</overWrite>
+                                        </artifactItem>
+                                        <artifactItem>
+                                            <groupId>org.apache.derby</groupId>
+                                            <artifactId>derby</artifactId>
+                                            <version>${derby.version}</version>
                                             <type>jar</type>
                                             <overWrite>true</overWrite>
                                         </artifactItem>

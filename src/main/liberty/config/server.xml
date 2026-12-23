@@ -76,12 +76,17 @@
         <fileset dir="${shared.resource.dir}" includes="postgresql-*.jar"/>
     </library>
 
-    <!-- Datasource Configuration -->
-    <!-- remove jndiName="" to serve java:comp/DefaultDataSource for Java EE 7 or above -->
+    <!-- Derby library for the embedded DefaultDataSource. -->
+    <library id="derbyJDBCLib">
+        <fileset dir="${shared.resource.dir}" includes="derby*.jar"/>
+    </library>
+
+    <!-- DefaultDataSource is required by the EJB timer service.
+         It uses an embedded Derby database.
+         Omit jndiName so Liberty serves it as java:comp/DefaultDataSource. -->
     <dataSource id="DefaultDataSource">
-        <jdbcDriver libraryRef="PostgresLib"/>
-        <properties.postgresql serverName="localhost" portNumber="5432"
-                               databaseName="cargotracker" user="user" password="password"/>
+        <jdbcDriver libraryRef="derbyJDBCLib"/>
+        <properties.derby.embedded databaseName="ExampleDb" createDatabase="create"/>
     </dataSource>
 
     <webApplication contextRoot="cargo-tracker" location="cargo-tracker.war">
