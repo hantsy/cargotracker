@@ -16,6 +16,22 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:latest
+        env:
+          POSTGRES_USER: user
+          POSTGRES_PASSWORD: password
+          POSTGRES_DB: cargotracker
+        command: --max_prepared_transactions=110
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U user -d cargotracker"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+          --health-start-period 10s
     env:
       MAVEN_OPTS: >-
         -Dorg.slf4j.simpleLogger.defaultLogLevel=debug
@@ -32,12 +48,5 @@ jobs:
           distribution: "zulu"
           java-version: "21"
           cache: "maven"
-      - name: Set up Database
-        run: |
-          docker compose down -v || true
-          docker volume prune -f || true
-          docker compose up -d postgres
-          sleep 10
-          docker ps -a
       - name: Build with Maven
         run: mvn -X clean verify -Parq-wildfly-managed
