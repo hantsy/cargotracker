@@ -12,6 +12,7 @@ import org.eclipse.cargotracker.interfaces.handling.HandlingEventRegistrationAtt
 @ApplicationScoped
 public class SynchronousApplicationEventsStub implements ApplicationEvents {
 
+    // Circular dependency when doing synchrounous calls
     @Inject
     Instance<CargoInspectionService> cargoInspectionServiceInstance;
 

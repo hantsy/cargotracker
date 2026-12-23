@@ -66,12 +66,6 @@
         <asm.version>9.11.1</asm.version>
         <awaitility.version>4.4.0</awaitility.version>
 
-        <!-- spring format and Checkstyle -->
-        <spring-javaformat.version>0.0.43</spring-javaformat.version>
-        <maven-checkstyle-plugin.version>3.6.0</maven-checkstyle-plugin.version>
-        <!-- NOTE: aligned with spring-javaformat -->
-        <checkstyle.version>9.3</checkstyle.version>
-
         <!-- Glassfish server -->
         <glassfish.version>8.0.5</glassfish.version>
         <jersey.version>4.0.3</jersey.version>
@@ -89,7 +83,6 @@
         <resteasy.version>7.0.6.Final</resteasy.version>
 
         <!-- Application properties -->
-        <webapp.databaseTempDir>/tmp</webapp.databaseTempDir>
         <webapp.graphTraversalUrl>
             http://localhost:8080/cargo-tracker/rest/graph-traversal/shortest-path
         </webapp.graphTraversalUrl>
@@ -194,13 +187,6 @@
                 <version>${json-path.version}</version>
                 <scope>test</scope>
             </dependency>
-            <!-- https://mvnrepository.com/artifact/com.jayway.jsonpath/json-path-assert -->
-            <dependency>
-                <groupId>com.jayway.jsonpath</groupId>
-                <artifactId>json-path-assert</artifactId>
-                <version>${json-path.version}</version>
-                <scope>test</scope>
-            </dependency>
             <dependency>
                 <groupId>org.awaitility</groupId>
                 <artifactId>awaitility</artifactId>
@@ -274,11 +260,6 @@
                     <artifactId>asm</artifactId>
                 </exclusion>
             </exclusions>
-        </dependency>
-        <dependency>
-            <groupId>com.jayway.jsonpath</groupId>
-            <artifactId>json-path-assert</artifactId>
-            <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>org.awaitility</groupId>
@@ -536,9 +517,6 @@
         </profile>
         <profile>
             <id>unit-test</id>
-            <activation>
-                <!--                <activeByDefault>true</activeByDefault>-->
-            </activation>
             <properties>
                 <skip.unit.tests>false</skip.unit.tests>
                 <skip.integration.tests>true</skip.integration.tests>

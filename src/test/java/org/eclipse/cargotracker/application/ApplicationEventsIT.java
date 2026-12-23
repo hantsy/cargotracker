@@ -6,9 +6,7 @@ import jakarta.inject.Inject;
 import jakarta.jms.Destination;
 import jakarta.jms.JMSContext;
 import jakarta.jms.JMSException;
-import jakarta.transaction.UserTransaction;
 import org.eclipse.cargotracker.domain.model.cargo.Cargo;
-import org.eclipse.cargotracker.domain.model.cargo.Itinerary;
 import org.eclipse.cargotracker.domain.model.cargo.RouteSpecification;
 import org.eclipse.cargotracker.domain.model.cargo.TrackingId;
 import org.eclipse.cargotracker.domain.model.handling.CannotCreateHandlingEventException;
@@ -31,7 +29,6 @@ import org.junit.jupiter.api.Test;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -45,21 +42,15 @@ import static org.eclipse.cargotracker.Deployments.addInfraBase;
 @ArquillianTest
 public class ApplicationEventsIT {
     private static final Logger LOGGER = Logger.getLogger(ApplicationEventsIT.class.getName());
-    private static TrackingId trackingId;
-    private static List<Itinerary> candidates;
 
-    //    @Inject
-    //    private DeliveredCargoConsumer deliveredCargoConsumer;
-    private static LocalDate deadline;
-    private static Itinerary assigned;
-    @Inject
-    UserTransaction utx;
     @Inject
     CargoInspectionServiceStub cargoInspectionService;
     @Inject
     HandlingEventServiceStub handlingEventService;
     @Inject
     JMSContext jmsContext;
+    //    @Inject
+    //    private DeliveredCargoConsumer deliveredCargoConsumer;
     // MSB can not be injected as normal CDI beans.
     // https://rmannibucau.metawerx.net/post/cdi-proxy-interceptor-support-with-interceptionfactory
     //
@@ -99,13 +90,10 @@ public class ApplicationEventsIT {
         addExtraJars(war);
         addDomainModels(war);
         addInfraBase(war);
-        // addInfraPersistence(war);
-        // addInfraMessaging(war);
         war.addClass(JMSResourcesSetup.class)
                 .addClass(CargoHandledConsumer.class)
                 .addClass(HandlingEventRegistrationAttemptConsumer.class);
         addApplicationBase(war);
-        // addApplicationService(war);
 
         // JmsApplicationEvents deps.
         war.addClass(ApplicationEvents.class).addClass(JmsApplicationEvents.class);
@@ -113,21 +101,9 @@ public class ApplicationEventsIT {
         war.addClass(CargoInspectionService.class).addClass(CargoInspectionServiceStub.class);
         war.addClass(HandlingEventService.class).addClass(HandlingEventServiceStub.class);
         war.addClass(HandlingEventRegistrationAttempt.class);
-        //
-        // war.addClass(RestConfiguration.class);
-
-        // addDomainService(war);
-        // addInfraRouting(war);
-
-        // addGraphTraversalModels(war);
-        // addGraphTraversalService(war);
-        war
-                // .addClass(ApplicationEventsTestDataGenerator.class)// use custom data generator
-                .addClass(SampleLocations.class)
+        war.addClass(SampleLocations.class)
                 .addClass(SampleVoyages.class);
 
-        // add persistence unit descriptor
-        // war.addAsResource("test-persistence.xml", "META-INF/persistence.xml");
         // add wildfly/jboss specific logging.properties
         war.addAsResource("test-jboss-logging.properties", "jboss-logging.properties");
         // add beans.xml
