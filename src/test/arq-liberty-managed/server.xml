@@ -17,6 +17,10 @@
 
     <logging consoleLogLevel="ERROR"/>
 
+    <!-- jakartaee-11.0 enables the default ORB, which does not start applications
+         until a user registry is available. -->
+    <basicRegistry id="basic" realm="BasicRealm"/>
+
     <keyStore id="defaultKeyStore" password="password"/>
     <ltpa keysPassword="password"/>
 
