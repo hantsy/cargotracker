@@ -70,4 +70,15 @@
                                user="user" password="password"/>
     </dataSource>
 
+    <databaseStore id="EJBPersistentTimerStore"
+                   keyGenerationStrategy="SEQUENCE" tablePrefix="WLP2_"/>
+    <persistentExecutor enableTaskExecution="true" id="EJBPersistentTimerExecutor"
+                        ignore.minimum.for.test.use.only="true" initialPollDelay="-1"
+                        retryInterval="300s" retryLimit="-1" taskStoreRef="EJBPersistentTimerStore"/>
+
+    <ejbContainer>
+        <timerService persistentExecutorRef="EJBPersistentTimerExecutor"/>
+        <timerService missedPersistentTimerAction="ONCE"/>
+    </ejbContainer>
+
 </server>

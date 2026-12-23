@@ -26,6 +26,7 @@ import static org.eclipse.cargotracker.Deployments.addDomainRepositories;
 import static org.eclipse.cargotracker.Deployments.addExtraJars;
 import static org.eclipse.cargotracker.Deployments.addInfraBase;
 import static org.eclipse.cargotracker.Deployments.addInfraPersistence;
+import static org.eclipse.cargotracker.Deployments.persistenceDescriptor;
 
 @ArquillianTest
 public class LocationRepositoryIT {
@@ -49,7 +50,7 @@ public class LocationRepositoryIT {
                 .addClass(SampleLocations.class)
                 .addClass(SampleVoyages.class)
                 // add persistence unit descriptor
-                .addAsResource("test-persistence.xml", "META-INF/persistence.xml")
+                .addAsResource(persistenceDescriptor(), "META-INF/persistence.xml")
 
                 // add web xml
                 .addAsWebInfResource("test-web.xml", "web.xml")

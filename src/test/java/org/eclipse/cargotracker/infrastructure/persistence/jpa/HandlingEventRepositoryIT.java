@@ -72,7 +72,7 @@ public class HandlingEventRepositoryIT {
                 // add TxUtil
                 .addClass(TxUtil.class)
                 // add persistence unit descriptor
-                .addAsResource("test-persistence.xml", "META-INF/persistence.xml")
+                .addAsResource(persistenceDescriptor(), "META-INF/persistence.xml")
 
                 // add web xml
                 .addAsWebInfResource("test-web.xml", "web.xml")
