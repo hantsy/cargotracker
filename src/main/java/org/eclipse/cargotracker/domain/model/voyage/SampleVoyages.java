@@ -3,12 +3,8 @@ package org.eclipse.cargotracker.domain.model.voyage;
 import org.eclipse.cargotracker.domain.model.location.Location;
 import org.eclipse.cargotracker.domain.model.location.SampleLocations;
 
-import java.lang.reflect.Field;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 /**
  * Sample carrier movements, for demo/test purposes.
@@ -403,33 +399,10 @@ public class SampleVoyages {
                                     .plusMinutes(37))
                     .build();
 
-    public static final Map<VoyageNumber, Voyage> ALL = new HashMap<>();
-
-    static {
-        for (Field field : SampleVoyages.class.getDeclaredFields()) {
-            if (field.getType().equals(Voyage.class)) {
-                try {
-                    Voyage voyage = (Voyage) field.get(null);
-                    ALL.put(voyage.getVoyageNumber(), voyage);
-                } catch (IllegalAccessException e) {
-                    throw new RuntimeException(e);
-                }
-            }
-        }
-    }
-
     private static Voyage createVoyage(String id, Location from, Location to) {
         return new Voyage(
                 new VoyageNumber(id),
                 Schedule.of(List.of(new CarrierMovement(from, to, LocalDateTime.now(), LocalDateTime.now())))
         );
-    }
-
-    public static List<Voyage> getAll() {
-        return new ArrayList<>(ALL.values());
-    }
-
-    public static Voyage lookup(VoyageNumber voyageNumber) {
-        return ALL.get(voyageNumber);
     }
 }

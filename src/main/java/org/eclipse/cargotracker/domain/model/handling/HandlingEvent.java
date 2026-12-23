@@ -178,22 +178,19 @@ public class HandlingEvent implements Serializable {
     }
 
     public String getSummary() {
-        StringBuilder builder =
-                new StringBuilder(location.getName())
-                        .append("\n")
-                        .append(completionTime)
-                        .append("\n")
-                        .append("Type: ")
-                        .append(type)
-                        .append("\n")
-                        .append("Reg.: ")
-                        .append(registrationTime)
-                        .append("\n");
+        String summary =
+                """
+                %s
+                %s
+                Type: %s
+                Reg.: %s
+                """
+                        .formatted(location.getName(), completionTime, type, registrationTime);
 
         if (voyage != null) {
-            builder.append("Voyage: ").append(voyage.getVoyageNumber());
+            summary += "Voyage: " + voyage.getVoyageNumber();
         }
-        return builder.toString();
+        return summary;
     }
 
     @Override
@@ -278,10 +275,6 @@ public class HandlingEvent implements Serializable {
          */
         public boolean prohibitsVoyage() {
             return !requiresVoyage();
-        }
-
-        public boolean sameValueAs(Type other) {
-            return this.equals(other);
         }
     }
 }

@@ -138,4 +138,47 @@ public class HandlingEventTest {
 
         assertThat(event.getLocation()).isEqualTo(SampleLocations.CHICAGO);
     }
+
+    @Test
+    public void testSummaryIncludesVoyageWhenPresent() {
+        LocalDateTime completionTime = LocalDateTime.of(2026, 3, 1, 8, 0);
+        LocalDateTime registrationTime = LocalDateTime.of(2026, 3, 1, 9, 30);
+        HandlingEvent event = new HandlingEvent(
+                cargo,
+                completionTime,
+                registrationTime,
+                HandlingEvent.Type.LOAD,
+                SampleLocations.HONGKONG,
+                SampleVoyages.CM003);
+
+        assertThat(event.getSummary())
+                .isEqualTo(
+                        """
+                        Hong Kong
+                        2026-03-01T08:00
+                        Type: LOAD
+                        Reg.: 2026-03-01T09:30
+                        Voyage: VoyageNumber[number=CM003]""");
+    }
+
+    @Test
+    public void testSummaryOmitsVoyageWhenAbsent() {
+        LocalDateTime completionTime = LocalDateTime.of(2026, 3, 1, 8, 0);
+        LocalDateTime registrationTime = LocalDateTime.of(2026, 3, 1, 9, 30);
+        HandlingEvent event = new HandlingEvent(
+                cargo,
+                completionTime,
+                registrationTime,
+                HandlingEvent.Type.RECEIVE,
+                SampleLocations.HONGKONG);
+
+        assertThat(event.getSummary())
+                .isEqualTo(
+                        """
+                        Hong Kong
+                        2026-03-01T08:00
+                        Type: RECEIVE
+                        Reg.: 2026-03-01T09:30
+                        """);
+    }
 }
