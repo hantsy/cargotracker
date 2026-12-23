@@ -1,8 +1,11 @@
 package org.eclipse.cargotracker.infrastructure.persistence;
 
-import jakarta.annotation.PostConstruct;
+import jakarta.annotation.Priority;
 import jakarta.annotation.Resource;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.event.Observes;
+import jakarta.enterprise.event.Startup;
+import jakarta.interceptor.Interceptor;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.Persistence;
 import jakarta.persistence.PersistenceUnit;
@@ -33,8 +36,9 @@ public class SchemaSetup {
     @Resource(lookup = "java:app/jdbc/CargoTrackerDatabase")
     private DataSource dataSource;
 
-    @PostConstruct
-    public void init() {
+    // Run before sample-data observers. Those observers are transactional, and a
+    // failed drop inside that transaction prevents the later create statements.
+    public void init(@Observes @Priority(Interceptor.Priority.PLATFORM_BEFORE) Startup startup) {
         Object configuredAction = entityManagerFactory.getProperties().get(SCHEMA_ACTION);
         String action = configuredAction == null ? "none" : configuredAction.toString();
         if ("none".equals(action)) {

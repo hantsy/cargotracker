@@ -53,8 +53,8 @@ public class VoyageRepositoryIT {
     Voyage voyage;
     Location from = SampleLocations.HONGKONG;
     Location to = SampleLocations.CHICAGO;
-    LocalDateTime fromDate = LocalDateTime.now();
-    LocalDateTime toDate = LocalDateTime.now().plusDays(1);
+    LocalDateTime fromDate = LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS);
+    LocalDateTime toDate = LocalDateTime.now().plusDays(1).truncatedTo(ChronoUnit.SECONDS);
 
     @Deployment
     public static WebArchive createDeployment() {

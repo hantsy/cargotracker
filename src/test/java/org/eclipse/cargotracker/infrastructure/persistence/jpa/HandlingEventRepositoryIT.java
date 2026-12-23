@@ -103,8 +103,8 @@ public class HandlingEventRepositoryIT {
         Location location = locationRepository.find(new UnLocode("SESTO"));
 
         Cargo cargo = cargoRepository.find(new TrackingId("ABC123"));
-        LocalDateTime completionTime = LocalDateTime.now().minusDays(20);
-        LocalDateTime registrationTime = LocalDateTime.now().minusDays(10);
+        LocalDateTime completionTime = LocalDateTime.now().minusDays(20).truncatedTo(ChronoUnit.SECONDS);
+        LocalDateTime registrationTime = LocalDateTime.now().minusDays(10).truncatedTo(ChronoUnit.SECONDS);
         HandlingEvent event =
                 new HandlingEvent(
                         cargo,
