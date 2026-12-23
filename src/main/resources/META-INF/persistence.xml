@@ -28,6 +28,7 @@
             <property name="jakarta.persistence.schema-generation.scripts.drop-target" value="/tmp/drop.ddl" />-->
 
             <!-- for  Glassfish/Payara/EclipseLink -->
+            <property name="eclipselink.target-database" value="PostgreSQL"/>
             <property name="eclipselink.logging.level.sql" value="FINE"/>
             <property name="eclipselink.logging.level" value="FINE"/>
             <property name="eclipselink.logging.parameters" value="true"/>
