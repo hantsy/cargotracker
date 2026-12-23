@@ -1,5 +1,6 @@
 package org.eclipse.cargotracker.interfaces.booking.web;
 
+import jakarta.annotation.PostConstruct;
 import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
@@ -8,6 +9,7 @@ import org.eclipse.cargotracker.interfaces.booking.facade.dto.CargoStatusDto;
 import org.omnifaces.util.Messages;
 
 import java.io.Serializable;
+import java.util.List;
 
 /**
  * Handles tracking cargo. Operates against a dedicated service facade, and could easily be
@@ -28,8 +30,13 @@ public class Track implements Serializable {
     @Inject
     private BookingServiceFacade bookingServiceFacade;
 
+    private List<String> trackingIds;
     private String trackingId;
     private CargoStatusDto cargo;
+
+    public List<String> getTrackingIds(String query) {
+        return trackingIds;
+    }
 
     public String getTrackingId() {
         return trackingId;
@@ -41,6 +48,11 @@ public class Track implements Serializable {
 
     public CargoStatusDto getCargo() {
         return this.cargo;
+    }
+
+    @PostConstruct
+    public void init() {
+        trackingIds = bookingServiceFacade.listAllTrackingIds();
     }
 
     public void onTrackById() {

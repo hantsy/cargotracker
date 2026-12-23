@@ -28,7 +28,7 @@ public class ChangeDestination implements Serializable {
 
     private String trackingId;
     private CargoRouteDto cargo;
-    private List<LocationDto> potentialDestinations;
+    private List<LocationDto> locations;
     private String destinationUnlocode;
 
     @Inject
@@ -46,6 +46,12 @@ public class ChangeDestination implements Serializable {
         return cargo;
     }
 
+    private List<LocationDto> potentialDestinations;
+
+    public List<LocationDto> getLocations() {
+        return locations;
+    }
+
     public List<LocationDto> getPotentialDestinations() {
         return potentialDestinations;
     }
@@ -59,7 +65,7 @@ public class ChangeDestination implements Serializable {
     }
 
     public void load() {
-        List<LocationDto> locations = bookingServiceFacade.listShippingLocations();
+        locations = bookingServiceFacade.listShippingLocations();
         cargo = bookingServiceFacade.loadCargoForRouting(trackingId);
         // Pre-compute potential destinations = All Locations - Origin - Current Destination
         potentialDestinations = locations.stream()

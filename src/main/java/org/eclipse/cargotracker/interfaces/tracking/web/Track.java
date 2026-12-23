@@ -55,6 +55,10 @@ public class Track implements Serializable {
         return cargo;
     }
 
+    public void setCargo(CargoTrackingViewAdapter cargo) {
+        this.cargo = cargo;
+    }
+
     @Transactional(Transactional.TxType.REQUIRED)
     public void onTrackById() {
         Cargo cargo = cargoRepository.find(new TrackingId(trackingId));
@@ -67,6 +71,12 @@ public class Track implements Serializable {
             this.cargo = new CargoTrackingViewAdapter(cargo, handlingEvents);
         } else {
             Messages.addFlashGlobalError("Cargo with tracking ID: {0} not found.", trackingId);
+            //            FacesContext context = FacesContext.getCurrentInstance();
+            //            FacesMessage message =
+            //                    new FacesMessage("Cargo with tracking ID: " + trackingId + " not
+            // found.");
+            //            message.setSeverity(FacesMessage.SEVERITY_ERROR);
+            //            context.addMessage(null, message);
             this.cargo = null;
         }
     }
