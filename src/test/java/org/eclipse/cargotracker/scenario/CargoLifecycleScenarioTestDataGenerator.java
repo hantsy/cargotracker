@@ -3,8 +3,8 @@ package org.eclipse.cargotracker.scenario;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Observes;
 import jakarta.enterprise.event.Startup;
+import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.PersistenceContext;
 import jakarta.transaction.Transactional;
 import org.eclipse.cargotracker.domain.model.cargo.Cargo;
 import org.eclipse.cargotracker.domain.model.location.SampleLocations;
@@ -23,7 +23,7 @@ public class CargoLifecycleScenarioTestDataGenerator {
 
     private final Logger LOGGER = Logger.getLogger(CargoLifecycleScenarioTestDataGenerator.class.getName());
 
-    @PersistenceContext
+    @Inject
     EntityManager entityManager;
 
     public void loadSampleData(@Observes Startup startup) {
