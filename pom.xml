@@ -824,6 +824,10 @@
                     </testResource>
                     <testResource>
                         <directory>src/test/arq-liberty-managed</directory>
+                        <includes>
+                            <include>arquillian.xml</include>
+                            <include>logging.properties</include>
+                        </includes>
                     </testResource>
                     <testResource>
                         <directory>src/test/arq-liberty-managed</directory>
