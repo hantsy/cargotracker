@@ -28,8 +28,16 @@ public class ChangeArrivalDeadline implements Serializable {
     private CargoRouteDto cargo;
     private LocalDate arrivalDeadline;
 
-    @Inject
     private BookingServiceFacade bookingServiceFacade;
+
+    // No-arg constructor required by CDI
+    public ChangeArrivalDeadline() {
+    }
+
+    @Inject
+    public ChangeArrivalDeadline(BookingServiceFacade bookingServiceFacade) {
+        this.bookingServiceFacade = bookingServiceFacade;
+    }
 
     public String getTrackingId() {
         return trackingId;

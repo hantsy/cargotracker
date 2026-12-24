@@ -15,8 +15,16 @@ import jakarta.inject.Inject;
 @ApplicationScoped
 public class UploadDirectoryScanner {
 
-    @Inject
     private JobOperator jobOperator;
+
+    // No-arg constructor required by CDI
+    public UploadDirectoryScanner() {
+    }
+
+    @Inject
+    public UploadDirectoryScanner(JobOperator jobOperator) {
+        this.jobOperator = jobOperator;
+    }
 
     public void init(@Observes Startup startup) {
         // The concurrency schedule requires a manual call to start up scheduled task.

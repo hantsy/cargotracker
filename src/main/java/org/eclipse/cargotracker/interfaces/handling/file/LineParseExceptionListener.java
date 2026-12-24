@@ -21,8 +21,16 @@ public class LineParseExceptionListener implements SkipReadListener {
     private static final Logger LOGGER = Logger.getLogger(LineParseExceptionListener.class.getName());
     private static final String FAILED_DIRECTORY = "failed_directory";
 
-    @Inject
     private JobContext jobContext;
+
+    // No-arg constructor required by CDI
+    public LineParseExceptionListener() {
+    }
+
+    @Inject
+    public LineParseExceptionListener(JobContext jobContext) {
+        this.jobContext = jobContext;
+    }
 
     @Override
     public void onSkipReadItem(Exception e) throws Exception {

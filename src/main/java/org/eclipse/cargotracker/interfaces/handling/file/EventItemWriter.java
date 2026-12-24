@@ -27,11 +27,18 @@ public class EventItemWriter extends AbstractItemWriter {
     private static final Logger LOGGER = Logger.getLogger(EventItemWriter.class.getName());
     private static final String ARCHIVE_DIRECTORY = "archive_directory";
 
-    @Inject
     private JobContext jobContext;
+    private ApplicationEvents applicationEvents;
+
+    // No-arg constructor required by CDI
+    public EventItemWriter() {
+    }
 
     @Inject
-    private ApplicationEvents applicationEvents;
+    public EventItemWriter(JobContext jobContext, ApplicationEvents applicationEvents) {
+        this.jobContext = jobContext;
+        this.applicationEvents = applicationEvents;
+    }
 
     @Override
     public void open(Serializable checkpoint) throws Exception {

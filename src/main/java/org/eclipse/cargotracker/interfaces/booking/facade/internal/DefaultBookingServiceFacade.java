@@ -34,20 +34,29 @@ public class DefaultBookingServiceFacade implements BookingServiceFacade, Serial
 
     private static final long serialVersionUID = 1L;
 
-    @Inject
     private BookingService bookingService;
-
-    @Inject
     private LocationRepository locationRepository;
-
-    @Inject
     private CargoRepository cargoRepository;
-
-    @Inject
     private VoyageRepository voyageRepository;
+    private HandlingEventRepository handlingEventRepository;
+
+    // No-arg constructor required by CDI
+    public DefaultBookingServiceFacade() {
+    }
 
     @Inject
-    private HandlingEventRepository handlingEventRepository;
+    public DefaultBookingServiceFacade(
+            BookingService bookingService,
+            LocationRepository locationRepository,
+            CargoRepository cargoRepository,
+            VoyageRepository voyageRepository,
+            HandlingEventRepository handlingEventRepository) {
+        this.bookingService = bookingService;
+        this.locationRepository = locationRepository;
+        this.cargoRepository = cargoRepository;
+        this.voyageRepository = voyageRepository;
+        this.handlingEventRepository = handlingEventRepository;
+    }
 
     @Override
     public List<LocationDto> listShippingLocations() {

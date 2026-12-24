@@ -31,17 +31,26 @@ public class EventLogger implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    @Inject
     private CargoRepository cargoRepository;
-
-    @Inject
     private LocationRepository locationRepository;
-
-    @Inject
     private VoyageRepository voyageRepository;
+    private ApplicationEvents applicationEvents;
+
+    // No-arg constructor required by CDI
+    public EventLogger() {
+    }
 
     @Inject
-    private ApplicationEvents applicationEvents;
+    public EventLogger(
+            CargoRepository cargoRepository,
+            LocationRepository locationRepository,
+            VoyageRepository voyageRepository,
+            ApplicationEvents applicationEvents) {
+        this.cargoRepository = cargoRepository;
+        this.locationRepository = locationRepository;
+        this.voyageRepository = voyageRepository;
+        this.applicationEvents = applicationEvents;
+    }
 
     private List<SelectItem> trackingIds;
     private List<SelectItem> locations;

@@ -31,8 +31,16 @@ public class ChangeDestination implements Serializable {
     private List<LocationDto> locations;
     private String destinationUnlocode;
 
-    @Inject
     private BookingServiceFacade bookingServiceFacade;
+
+    // No-arg constructor required by CDI
+    public ChangeDestination() {
+    }
+
+    @Inject
+    public ChangeDestination(BookingServiceFacade bookingServiceFacade) {
+        this.bookingServiceFacade = bookingServiceFacade;
+    }
 
     public String getTrackingId() {
         return trackingId;
