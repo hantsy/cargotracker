@@ -28,8 +28,16 @@ public class ItinerarySelection implements Serializable {
     List<RouteCandidateDto> routeCandidates;
     private String trackingId;
     private CargoRouteDto cargo;
-    @Inject
     private BookingServiceFacade bookingServiceFacade;
+
+    // No-arg constructor required by CDI
+    public ItinerarySelection() {
+    }
+
+    @Inject
+    public ItinerarySelection(BookingServiceFacade bookingServiceFacade) {
+        this.bookingServiceFacade = bookingServiceFacade;
+    }
 
     public List<RouteCandidateDto> getRouteCandidates() {
         return routeCandidates;

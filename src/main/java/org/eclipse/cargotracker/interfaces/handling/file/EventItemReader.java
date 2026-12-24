@@ -32,9 +32,17 @@ public class EventItemReader extends AbstractItemReader {
     private static final Logger LOGGER = Logger.getLogger(EventItemReader.class.getName());
     private static final String UPLOAD_DIRECTORY = "upload_directory";
 
-    @Inject
     private JobContext jobContext;
     private EventFilesCheckpoint checkpoint;
+
+    // No-arg constructor required by CDI
+    public EventItemReader() {
+    }
+
+    @Inject
+    public EventItemReader(JobContext jobContext) {
+        this.jobContext = jobContext;
+    }
     private BufferedReader currentReader;
 
     @Override

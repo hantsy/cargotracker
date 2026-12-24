@@ -1002,8 +1002,21 @@
                         <version>${jacoco.version}</version>
                         <configuration>
                             <excludes>
-                                <!-- excludes the resources not to calculated in coverage report-->
+                                <!-- Resources, configuration, sample-data loaders, and container setup -->
                                 <exclude>**/*Resource.*</exclude>
+                                <exclude>**/*Configuration.*</exclude>
+                                <exclude>**/SampleDataGenerator.*</exclude>
+                                <exclude>**/DatabaseSetup.*</exclude>
+                                <exclude>**/JMSResourcesSetup.*</exclude>
+                                <!-- DTOs and transfer objects with accessors only -->
+                                <exclude>**/dto/**</exclude>
+                                <exclude>**/HandlingReport.*</exclude>
+                                <exclude>**/HandlingEventRegistrationAttempt.*</exclude>
+                                <exclude>**/TransitEdge.*</exclude>
+                                <!-- Entities whose API is constructors, accessors, and identity -->
+                                <exclude>**/Leg.*</exclude>
+                                <exclude>**/CarrierMovement.*</exclude>
+                                <exclude>**/domain/model/location/Location.*</exclude>
                             </excludes>
                         </configuration>
                         <executions>
