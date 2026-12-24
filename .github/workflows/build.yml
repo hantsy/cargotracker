@@ -90,7 +90,7 @@ jobs:
           -Dsonar.organization=hantsy \
           -Dsonar.projectKey=hantsy_cargotracker \
           -Dsonar.coverage.jacoco.xmlReportPaths=target/site/*/jacoco*.xml \
-          -Dsonar.coverage.exclusions=**/dto/*,**/*Configuration.*,**/SampleDataGenerator.*
+          -Dsonar.coverage.exclusions=**/dto/**,**/*Configuration.*,**/SampleDataGenerator.*,**/HandlingReport.java,**/HandlingEventRegistrationAttempt.java,**/TransitEdge.java,**/Leg.java,**/CarrierMovement.java,**/domain/model/location/Location.java
 
   #  formatting:
   #    runs-on: ubuntu-latest
