@@ -1002,10 +1002,12 @@
                         <version>${jacoco.version}</version>
                         <configuration>
                             <excludes>
-                                <!-- Resources, configuration, and sample-data loaders -->
+                                <!-- Resources, configuration, sample-data loaders, and container setup -->
                                 <exclude>**/*Resource.*</exclude>
                                 <exclude>**/*Configuration.*</exclude>
                                 <exclude>**/SampleDataGenerator.*</exclude>
+                                <exclude>**/DatabaseSetup.*</exclude>
+                                <exclude>**/JMSResourcesSetup.*</exclude>
                                 <!-- DTOs and transfer objects with accessors only -->
                                 <exclude>**/dto/**</exclude>
                                 <exclude>**/HandlingReport.*</exclude>
