@@ -22,8 +22,16 @@ public class CargoDetails {
 
     private String trackingId;
     private CargoRouteDto cargo;
-    @Inject
     private BookingServiceFacade bookingServiceFacade;
+
+    // No-arg constructor required by CDI
+    public CargoDetails() {
+    }
+
+    @Inject
+    public CargoDetails(BookingServiceFacade bookingServiceFacade) {
+        this.bookingServiceFacade = bookingServiceFacade;
+    }
 
     public String getTrackingId() {
         return trackingId;

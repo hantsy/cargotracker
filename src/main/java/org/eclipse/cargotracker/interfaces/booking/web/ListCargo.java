@@ -26,8 +26,16 @@ public class ListCargo {
     private List<CargoRouteDto> notRoutedCargos;
     private List<CargoRouteDto> claimedCargos;
 
-    @Inject
     private BookingServiceFacade bookingServiceFacade;
+
+    // No-arg constructor required by CDI
+    public ListCargo() {
+    }
+
+    @Inject
+    public ListCargo(BookingServiceFacade bookingServiceFacade) {
+        this.bookingServiceFacade = bookingServiceFacade;
+    }
 
     public List<CargoRouteDto> getRoutedUnclaimedCargos() {
         return routedUnclaimedCargos;

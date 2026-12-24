@@ -33,14 +33,23 @@ public class Booking implements Serializable {
     private LocalDate arrivalDeadline;
     private long duration = -1;
 
-    @Inject
     private BookingServiceFacade bookingServiceFacade;
-
-    @Inject
     private Conversation conversation;
+    private FacesContext facesContext;
+
+    // No-arg constructor required by CDI
+    public Booking() {
+    }
 
     @Inject
-    private FacesContext facesContext;
+    public Booking(
+            BookingServiceFacade bookingServiceFacade,
+            Conversation conversation,
+            FacesContext facesContext) {
+        this.bookingServiceFacade = bookingServiceFacade;
+        this.conversation = conversation;
+        this.facesContext = facesContext;
+    }
 
     @PostConstruct
     public void init() {

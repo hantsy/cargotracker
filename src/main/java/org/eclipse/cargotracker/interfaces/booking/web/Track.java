@@ -27,8 +27,16 @@ public class Track implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    @Inject
     private BookingServiceFacade bookingServiceFacade;
+
+    // No-arg constructor required by CDI
+    public Track() {
+    }
+
+    @Inject
+    public Track(BookingServiceFacade bookingServiceFacade) {
+        this.bookingServiceFacade = bookingServiceFacade;
+    }
 
     private List<String> trackingIds;
     private String trackingId;

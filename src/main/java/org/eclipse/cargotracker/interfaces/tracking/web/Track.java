@@ -31,10 +31,18 @@ public class Track implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    @Inject
     private CargoRepository cargoRepository;
-    @Inject
     private HandlingEventRepository handlingEventRepository;
+
+    // No-arg constructor required by CDI
+    public Track() {
+    }
+
+    @Inject
+    public Track(CargoRepository cargoRepository, HandlingEventRepository handlingEventRepository) {
+        this.cargoRepository = cargoRepository;
+        this.handlingEventRepository = handlingEventRepository;
+    }
 
     private String trackingId;
     private CargoTrackingViewAdapter cargo;
