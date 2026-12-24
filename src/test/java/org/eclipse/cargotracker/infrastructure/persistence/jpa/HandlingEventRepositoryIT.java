@@ -102,22 +102,25 @@ public class HandlingEventRepositoryIT {
     public void testSave() {
         Location location = locationRepository.find(new UnLocode("SESTO"));
 
+        Cargo cargo = cargoRepository.find(new TrackingId("ABC123"));
+        LocalDateTime completionTime = LocalDateTime.now().minusDays(20).truncatedTo(ChronoUnit.SECONDS);
+        LocalDateTime registrationTime = LocalDateTime.now().minusDays(10).truncatedTo(ChronoUnit.SECONDS);
+        HandlingEvent event =
+                new HandlingEvent(
+                        cargo,
+                        completionTime,
+                        registrationTime,
+                        HandlingEvent.Type.CLAIM,
+                        location);
+
         tx.runInTx(() -> {
-            Cargo cargo = cargoRepository.find(new TrackingId("ABC123"));
-            LocalDateTime completionTime = LocalDateTime.now().minusDays(20);
-            LocalDateTime registrationTime = LocalDateTime.now().minusDays(10);
-            HandlingEvent event =
-                    new HandlingEvent(
-                            cargo,
-                            completionTime,
-                            registrationTime,
-                            HandlingEvent.Type.CLAIM,
-                            location);
-
             handlingEventRepository.store(event);
-
             this.entityManager.flush();
+        });
 
+        // OpenLiberty assigns the generated id when the storing transaction commits.
+        // Verify in a new transaction, the same way CargoRepositoryIT checks a stored cargo.
+        tx.runInTx(() -> {
             // Payara/EclipseLink issue:
             // In a native query, the named parameters like `:id` does not work on Payara/EclipseLink.
             // eg.

@@ -39,6 +39,7 @@ import org.eclipse.cargotracker.infrastructure.events.cdi.CargoInspected;
 import org.eclipse.cargotracker.infrastructure.logging.LoggerProducer;
 import org.eclipse.cargotracker.infrastructure.messaging.JMSResourcesSetup;
 import org.eclipse.cargotracker.infrastructure.persistence.DatabaseSetup;
+import org.eclipse.cargotracker.infrastructure.persistence.SchemaSetup;
 import org.eclipse.cargotracker.infrastructure.persistence.jpa.JpaCargoRepository;
 import org.eclipse.cargotracker.infrastructure.persistence.jpa.JpaHandlingEventRepository;
 import org.eclipse.cargotracker.infrastructure.persistence.jpa.JpaLocationRepository;
@@ -48,6 +49,7 @@ import org.eclipse.pathfinder.api.GraphTraversalService;
 import org.eclipse.pathfinder.api.TransitEdge;
 import org.eclipse.pathfinder.api.TransitPath;
 import org.eclipse.pathfinder.internal.GraphDao;
+import org.jboss.shrinkwrap.api.asset.EmptyAsset;
 import org.jboss.shrinkwrap.api.spec.WebArchive;
 import org.jboss.shrinkwrap.resolver.api.maven.Maven;
 
@@ -83,10 +85,15 @@ public class Deployments {
     // Add persistence/JPA components.
     public static void addInfraPersistence(WebArchive war) {
         war.addClass(DatabaseSetup.class)
+                .addClass(SchemaSetup.class)
                 .addClass(JpaCargoRepository.class)
                 .addClass(JpaVoyageRepository.class)
                 .addClass(JpaHandlingEventRepository.class)
-                .addClass(JpaLocationRepository.class);
+                .addClass(JpaLocationRepository.class)
+                // OpenLiberty injects the EntityManager into an Arquillian test only when the
+                // archive is a CDI bean archive. An empty beans.xml plus
+                // cdi emptyBeansXmlCDI3Compatibility restores that discovery mode.
+                .addAsWebInfResource(EmptyAsset.INSTANCE, "beans.xml");
     }
 
     public static void addApplicationBase(WebArchive war) {

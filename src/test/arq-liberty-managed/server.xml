@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  OpenLiberty server configuration used by the 'arq-liberty-managed' profile.
+  It is copied into target/wlp/usr/servers/defaultServer by the Maven build.
+-->
+<server description="Cargo Tracker test server">
+
+    <featureManager>
+        <feature>jakartaee-11.0</feature>
+        <feature>usr:arquillian-support-jakarta-3.0</feature>
+        <feature>localConnector-1.0</feature>
+    </featureManager>
+
+    <cdi emptyBeansXmlCDI3Compatibility="true"/>
+
+    <httpEndpoint id="defaultHttpEndpoint" httpPort="8080" httpsPort="9443"/>
+
+    <logging consoleLogLevel="ERROR"/>
+
+    <!-- jakartaee-11.0 enables the default ORB, which does not start applications
+         until a user registry is available. -->
+    <basicRegistry id="basic" realm="BasicRealm"/>
+
+    <keyStore id="defaultKeyStore" password="password"/>
+    <ltpa keysPassword="password"/>
+
+    <authorization-roles id="com.ibm.ws.batch">
+        <security-role name="batchAdmin">
+            <special-subject type="EVERYONE"/>
+        </security-role>
+    </authorization-roles>
+
+    <applicationManager updateTrigger="mbean" autoExpand="true"/>
+
+    <messagingEngine>
+        <queue id="CargoHandledQueue"/>
+        <queue id="MisdirectedCargoQueue"/>
+        <queue id="DeliveredCargoQueue"/>
+        <queue id="HandlingEventRegistrationAttemptQueue"/>
+        <queue id="RejectedRegistrationAttemptsQueue"/>
+    </messagingEngine>
+
+    <jmsQueue id="CargoHandledQueue" jndiName="java:app/jms/CargoHandledQueue">
+        <properties.wasJms queueName="CargoHandledQueue"/>
+    </jmsQueue>
+    <jmsActivationSpec id="test-ApplicationEventsIT/CargoHandledConsumer">
+        <properties.wasJms destinationLookup="java:app/jms/CargoHandledQueue" destinationRef="CargoHandledQueue"
+                           destinationType="jakarta.jms.Queue"/>
+    </jmsActivationSpec>
+    <jmsQueue id="MisdirectedCargoQueue" jndiName="java:app/jms/MisdirectedCargoQueue">
+        <properties.wasJms queueName="MisdirectedCargoQueue"/>
+    </jmsQueue>
+    <jmsQueue id="DeliveredCargoQueue" jndiName="java:app/jms/DeliveredCargoQueue">
+        <properties.wasJms queueName="DeliveredCargoQueue"/>
+    </jmsQueue>
+    <jmsQueue id="HandlingEventRegistrationAttemptQueue" jndiName="java:app/jms/HandlingEventRegistrationAttemptQueue">
+        <properties.wasJms queueName="HandlingEventRegistrationAttemptQueue"/>
+    </jmsQueue>
+    <jmsActivationSpec id="test-ApplicationEventsIT/HandlingEventRegistrationAttemptConsumer">
+        <properties.wasJms destinationLookup="java:app/jms/HandlingEventRegistrationAttemptQueue"
+                           destinationRef="HandlingEventRegistrationAttemptQueue"
+                           destinationType="jakarta.jms.Queue"/>
+    </jmsActivationSpec>
+    <jmsQueue id="RejectedRegistrationAttemptsQueue" jndiName="java:app/jms/RejectedRegistrationAttemptsQueue">
+        <properties.wasJms queueName="RejectedRegistrationAttemptsQueue"/>
+    </jmsQueue>
+
+    <!-- @DataSourceDefinition loads the PostgreSQL driver from the global library.
+         The profile copies the driver into ${shared.resource.dir}. -->
+    <library id="global">
+        <fileset dir="${shared.resource.dir}" includes="postgresql-*.jar"/>
+    </library>
+
+    <!-- Derby library for the embedded DefaultDataSource. -->
+    <library id="derbyJDBCLib">
+        <fileset dir="${shared.resource.dir}" includes="derby*.jar"/>
+    </library>
+
+    <!-- DefaultDataSource is required by the EJB timer service.
+         It uses an embedded Derby database.
+         Omit jndiName so Liberty serves it as java:comp/DefaultDataSource. -->
+    <dataSource id="DefaultDataSource">
+        <jdbcDriver libraryRef="derbyJDBCLib"/>
+        <properties.derby.embedded databaseName="EJBTimerDB" createDatabase="create"/>
+    </dataSource>
+
+</server>
