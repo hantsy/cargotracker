@@ -81,7 +81,7 @@
         <wildfly-arquillian.version>6.0.0.Alpha1</wildfly-arquillian.version>
 
         <!-- aligned to Wildfly version. -->
-        <resteasy.version>7.0.6.Final</resteasy.version>
+        <resteasy.version>7.0.7.Final</resteasy.version>
 
         <!-- OpenLiberty server. Jakarta EE 11 support starts with the 26.0.0.4 beta. -->
         <liberty.runtime.version>26.0.0.12-beta</liberty.runtime.version>
