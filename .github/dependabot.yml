@@ -1,15 +1,27 @@
+# Dependabot configuration for dependency updates.
+# CargoTracker is a single-module Maven project (the root pom.xml is the only build
+# descriptor), so the maven ecosystem is configured for the repository root.
+# Updates are grouped by dependency family so one bump opens one PR instead of
+# one PR per artifact.
+# https://docs.github.com/en/code-security/dependabot/working-with-dependabot/dependabot-options-reference
+
 version: 2
 updates:
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: monthly
-  - package-ecosystem: maven
+      interval: "monthly"
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+
+  - package-ecosystem: "maven"
     directory: "/"
     schedule:
-      interval: monthly
+      interval: "monthly"
       time: "21:00"
-    open-pull-requests-limit: 10
+    open-pull-requests-limit: 15
     # Overwrite any ignores created using `@dependabot ignore` commands
     ignore:
       # Ignore updates to packages that start 'aws'
@@ -25,3 +37,96 @@ updates:
         versions: [ "4.x" ]
       - dependency-name: "*"
         update-types: [ "version-update:semver-major" ]
+    # Maven dependency names are matched as `groupId:artifactId`.
+    # A dependency joins the first group whose patterns it matches; `other` is last.
+    # The order of the groups below is therefore significant: the most specific
+    # families are listed first.
+    groups:
+      # The Jakarta EE platform itself, provided by the server at runtime.
+      jakarta-ee:
+        patterns:
+          - "jakarta.*:*"
+        group-by: dependency-name
+      # GlassFish / Payara runtime, EclipseLink (JPA), Jersey (JAX-RS)
+      # and Tyrus (WebSocket).
+      glassfish:
+        patterns:
+          - "org.glassfish*:*"
+          - "org.eclipse.persistence:*"
+        group-by: dependency-name
+      # WildFly runtime together with the libraries it ships: RESTEasy,
+      # Hibernate, JBoss Logging, plus the WildFly Arquillian container
+      # and the WildFly Maven plugin.
+      wildfly:
+        patterns:
+          - "org.wildfly*:*"
+          - "org.jboss:*"
+          - "org.jboss.resteasy:*"
+          - "org.hibernate*:*"
+        group-by: dependency-name
+      # Open Liberty runtime, its Maven plugin and the Arquillian container,
+      # plus the MicroProfile APIs it implements.
+      openliberty:
+        patterns:
+          - "io.openliberty*:*"
+          - "org.eclipse.microprofile:*"
+        group-by: dependency-name
+      # Maven core artifacts.
+      maven:
+        patterns:
+          - "org.apache.maven:*"
+          - "org.apache.maven.surefire:*"
+          - "org.apache.maven.shared:*"
+          - "org.apache.maven.wrapper:*"
+        group-by: dependency-name
+      # Maven build plugins.
+      maven-plugins:
+        patterns:
+          - "org.apache.maven.plugins:*"
+          - "org.codehaus.mojo:*"
+          - "org.codehaus.cargo:*"
+          - "org.sonarsource.scanner.maven:*"
+        group-by: dependency-name
+      # Arquillian and ShrinkWrap: the integration test harness,
+      # including the GlassFish Arquillian container.
+      arquillian:
+        patterns:
+          - "org.jboss.arquillian*:*"
+          - "org.jboss.shrinkwrap*:*"
+          - "io.github.hantsy.arquillian:*"
+        group-by: dependency-name
+      # Unit and integration test tooling. JaCoCo lives here as well because
+      # the plugin and the agent/core artifacts share one `jacoco.version`.
+      testing:
+        patterns:
+          - "org.junit*:*"
+          - "org.mockito:*"
+          - "org.hamcrest:*"
+          - "org.assertj:*"
+          - "com.jayway.jsonpath:*"
+          - "org.awaitility:*"
+          - "org.jacoco:*"
+          - "org.ow2.asm:*"
+          - "net.bytebuddy:*"
+        group-by: dependency-name
+      # OmniFaces, the JSF utility library.
+      omnifaces:
+        patterns:
+          - "org.omnifaces:*"
+        group-by: dependency-name
+      # Database drivers.
+      database:
+        patterns:
+          - "org.postgresql:*"
+          - "org.apache.derby:*"
+        group-by: dependency-name
+      # Formatting and static analysis.
+      code-quality:
+        patterns:
+          - "com.puppycrawl.tools:*"
+        group-by: dependency-name
+      # Everything else.
+      other:
+        patterns:
+          - "*"
+        group-by: dependency-name
