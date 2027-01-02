@@ -38,10 +38,11 @@ updates:
     # The order of the groups below is therefore significant: the most specific
     # families are listed first.
     groups:
-      # The Jakarta EE platform itself, provided by the server at runtime.
-      jakarta-ee:
+      # Jakarta and MicroProfile specifications, provided by the server at runtime.
+      spec:
         patterns:
           - "jakarta.*:*"
+          - "org.eclipse.microprofile:*"
         group-by: dependency-name
       # GlassFish / Payara runtime, EclipseLink (JPA), Jersey (JAX-RS)
       # and Tyrus (WebSocket).
@@ -60,12 +61,10 @@ updates:
           - "org.jboss.resteasy:*"
           - "org.hibernate*:*"
         group-by: dependency-name
-      # Open Liberty runtime, its Maven plugin and the Arquillian container,
-      # plus the MicroProfile APIs it implements.
+      # Open Liberty runtime, its Maven plugin and the Arquillian container.
       openliberty:
         patterns:
           - "io.openliberty*:*"
-          - "org.eclipse.microprofile:*"
         group-by: dependency-name
       # Maven core artifacts.
       maven:
