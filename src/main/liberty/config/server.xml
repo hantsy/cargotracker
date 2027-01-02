@@ -71,11 +71,6 @@
                            destinationType="jakarta.jms.Queue" maxConcurrency="200"/>
     </jmsActivationSpec>
 
-    <!-- @DataSourceDefinition loads the PostgreSQL driver from this library. -->
-    <library id="PostgresLib">
-        <fileset dir="${shared.resource.dir}" includes="postgresql-*.jar"/>
-    </library>
-
     <!-- Derby library for the embedded DefaultDataSource. -->
     <library id="derbyJDBCLib">
         <fileset dir="${shared.resource.dir}" includes="derby*.jar"/>
@@ -90,7 +85,6 @@
     </dataSource>
 
     <webApplication contextRoot="cargo-tracker" location="cargo-tracker.war">
-        <classloader commonLibraryRef="PostgresLib"/>
         <application-bnd>
             <security-role name="batchAdmin">
                 <special-subject type="EVERYONE"/>

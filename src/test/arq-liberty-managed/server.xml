@@ -65,12 +65,6 @@
         <properties.wasJms queueName="RejectedRegistrationAttemptsQueue"/>
     </jmsQueue>
 
-    <!-- @DataSourceDefinition loads the PostgreSQL driver from the global library.
-         The profile copies the driver into ${shared.resource.dir}. -->
-    <library id="global">
-        <fileset dir="${shared.resource.dir}" includes="postgresql-*.jar"/>
-    </library>
-
     <!-- Derby library for the embedded DefaultDataSource. -->
     <library id="derbyJDBCLib">
         <fileset dir="${shared.resource.dir}" includes="derby*.jar"/>

@@ -75,6 +75,24 @@ public class Deployments {
         LOGGER.log(
                 Level.FINE, "add test libs to deployment archive: {0}", new Object[]{extraJars});
         war.addAsLibraries(extraJars);
+        addPostgresDriverForLiberty(war);
+    }
+
+    // ShrinkWrap builds the Arquillian archive, so the OpenLiberty test deployment
+    // carries the PostgreSQL driver itself. server.xml no longer declares that library.
+    private static void addPostgresDriverForLiberty(WebArchive war) {
+        if (!"liberty-managed".equals(System.getProperty("arquillian.launch"))) {
+            return;
+        }
+        File[] postgres =
+                Maven.resolver()
+                        .loadPomFromFile("pom.xml")
+                        .resolve("org.postgresql:postgresql")
+                        .withoutTransitivity()
+                        .asFile();
+        LOGGER.log(
+                Level.FINE, "add PostgreSQL driver to the Liberty test archive: {0}", new Object[]{postgres});
+        war.addAsLibraries(postgres);
     }
 
     public static void addInfraBase(WebArchive war) {

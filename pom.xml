@@ -545,14 +545,11 @@
                                 <version>${liberty.runtime.version}</version>
                                 <type>zip</type>
                             </runtimeArtifact>
-                            <!-- liberty:run reinstalls the runtime, so copy the driver after that install.
-                                 ${shared.resource.dir} is wlp/usr/shared/resources. -->
+                            <!-- liberty:run reinstalls the runtime, so copy Derby after that install.
+                                 ${shared.resource.dir} is wlp/usr/shared/resources.
+                                 The PostgreSQL driver is packaged in the WAR. -->
                             <copyDependencies>
                                 <location>${project.build.directory}/liberty/wlp/usr/shared/resources</location>
-                                <dependency>
-                                    <groupId>org.postgresql</groupId>
-                                    <artifactId>postgresql</artifactId>
-                                </dependency>
                                 <dependency>
                                     <groupId>org.apache.derby</groupId>
                                     <artifactId>derby</artifactId>
@@ -885,22 +882,16 @@
                                 </configuration>
                             </execution>
                             <execution>
-                                <!-- After the runtime is unpacked, so the shared libraries
-                                     see the drivers in ${shared.resource.dir}. -->
-                                <id>copy-postgresql</id>
+                                <!-- After the runtime is unpacked, so the Derby library
+                                     sees the driver in ${shared.resource.dir}.
+                                     The PostgreSQL driver is packaged in the test archive. -->
+                                <id>copy-derby</id>
                                 <phase>pre-integration-test</phase>
                                 <goals>
                                     <goal>copy</goal>
                                 </goals>
                                 <configuration>
                                     <artifactItems>
-                                        <artifactItem>
-                                            <groupId>org.postgresql</groupId>
-                                            <artifactId>postgresql</artifactId>
-                                            <version>${postgresql.version}</version>
-                                            <type>jar</type>
-                                            <overWrite>true</overWrite>
-                                        </artifactItem>
                                         <artifactItem>
                                             <groupId>org.apache.derby</groupId>
                                             <artifactId>derby</artifactId>
