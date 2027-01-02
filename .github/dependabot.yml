@@ -29,9 +29,11 @@ updates:
       # Keep JAXB Runtime on the 4.x line.
       - dependency-name: "org.glassfish.jaxb:jaxb-runtime"
         versions: [ "4.x" ]
-      # Lock every dependency to its current major.minor line: only patch
-      # updates are allowed through.
+      # Block major version updates for every dependency.
       - dependency-name: "*"
+        update-types: [ "version-update:semver-major" ]
+      # Lock Derby to its current major.minor line: only patch updates.
+      - dependency-name: "org.apache.derby:derby"
         update-types: [ "version-update:semver-major", "version-update:semver-minor" ]
     # Maven dependency names are matched as `groupId:artifactId`.
     # A dependency joins the first group whose patterns it matches; `other` is last.
