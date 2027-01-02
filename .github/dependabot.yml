@@ -23,16 +23,16 @@ updates:
       # Ignore updates to packages that start 'aws'
       # Wildcards match zero or more arbitrary characters
       #- dependency-name: "aws*"
-      # Ignore some updates to the 'resteasy' package
-      # Ignore only new versions for 4.x
-      - dependency-name: "org.jboss.resteasy:resteasy-client"
-        update-types: [ "version-update:semver-major", "version-update:semver-minor" ]
+      # Keep the Jakarta EE API on the 11.x line.
       - dependency-name: "jakarta.platform:jakarta.jakartaee-api"
         versions: [ "11.x" ]
+      # Keep JAXB Runtime on the 4.x line.
       - dependency-name: "org.glassfish.jaxb:jaxb-runtime"
         versions: [ "4.x" ]
+      # Lock every dependency to its current major.minor line: only patch
+      # updates are allowed through.
       - dependency-name: "*"
-        update-types: [ "version-update:semver-major" ]
+        update-types: [ "version-update:semver-major", "version-update:semver-minor" ]
     # Maven dependency names are matched as `groupId:artifactId`.
     # A dependency joins the first group whose patterns it matches; `other` is last.
     # The order of the groups below is therefore significant: the most specific
