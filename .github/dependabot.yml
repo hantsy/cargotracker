@@ -41,7 +41,7 @@ updates:
     # families are listed first.
     groups:
       # Jakarta and MicroProfile specifications, provided by the server at runtime.
-      spec:
+      jakarta:
         patterns:
           - "jakarta.*:*"
           - "org.eclipse.microprofile:*"
