@@ -117,11 +117,6 @@ updates:
           - "org.postgresql:*"
           - "org.apache.derby:*"
         group-by: dependency-name
-      # Formatting and static analysis.
-      code-quality:
-        patterns:
-          - "com.puppycrawl.tools:*"
-        group-by: dependency-name
       # Everything else.
       other:
         patterns:
