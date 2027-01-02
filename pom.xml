@@ -73,7 +73,7 @@
         <eclipselink.version>5.0.2</eclipselink.version>
         <arquillian-glassfish.version>7.1.1</arquillian-glassfish.version>
         <!-- websocket client for test-->
-        <tyrus.version>2.2.2</tyrus.version>
+        <tyrus.version>2.2.3</tyrus.version>
 
         <!-- Wildfly server -->
         <wildfly.version>40.0.1.Final</wildfly.version>
