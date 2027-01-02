@@ -69,8 +69,7 @@ public class Deployments {
                                 "org.assertj:assertj-core",
                                 "org.hamcrest:hamcrest",
                                 "org.mockito:mockito-core",
-                                "org.awaitility:awaitility",
-                                "org.postgresql:postgresql")
+                                "org.awaitility:awaitility")
                         .withTransitivity()
                         .asFile();
         LOGGER.log(
