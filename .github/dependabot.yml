@@ -72,8 +72,6 @@ updates:
       maven:
         patterns:
           - "org.apache.maven:*"
-          - "org.apache.maven.surefire:*"
-          - "org.apache.maven.shared:*"
           - "org.apache.maven.wrapper:*"
         group-by: dependency-name
       # Maven build plugins.
